@@ -484,8 +484,8 @@ styles the frame and the generic row types from render.js only
     position: absolute;
     top: 0;
     bottom: 0;
-    right: 6px;
-    width: 4px;
+    right: 0;
+    width: 14px;
     display: none;
 }
 
@@ -494,8 +494,20 @@ styles the frame and the generic row types from render.js only
 }
 
 .vt-scrollbar-thumb {
-    width: 100%;
-    border-radius: 2px;
+    width: 8px;
+    margin-left: 3px;
+    border-radius: 5px;
     background: #666;
-    transition: transform 0.15s ease-out;
+    cursor: grab;
+    touch-action: none;
+    transition: transform 0.15s ease-out, background 0.15s ease;
+}
+
+.vt-scrollbar-thumb:hover {
+    background: #aaa;
+}
+
+.vt-scrollbar-thumb:active {
+    cursor: grabbing;
+    background: #fff;
 }
