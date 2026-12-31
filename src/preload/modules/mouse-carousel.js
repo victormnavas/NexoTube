@@ -1,5 +1,6 @@
-// Mouse-first navigation for YouTube Leanback shelves.
-// Leanback may move cards with remote key events instead of native overflow.
+// Mouse-first shelf navigation: explicit edge buttons, no pointer dragging.
+// Pointer capture is intentionally not used: it conflicts with Leanback focus
+// handling and can leave the shelf feeling "stuck" after a mouse gesture.
 
 const ROW_SELECTOR = [
     'ytlr-horizontal-list-renderer', 'ytlr-horizontal-card-list-renderer',
@@ -9,8 +10,6 @@ const ROW_SELECTOR = [
 ].join(',');
 const INNER_SCROLL_SELECTOR = '#items, .items, [role="list"], [role="listbox"], [class*="items"], [class*="list"]';
 const records = new WeakMap();
-let suppressClickUntil = 0;
-let suppressClickRow = null;
 
 function canScrollHorizontally(element) {
     return !!element && element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 4;
@@ -37,10 +36,9 @@ function findScroller(row) {
     return candidates.find(canScrollHorizontally) || null;
 }
 function scrollRecord(record, direction) {
-    const scroller = record.scroller;
-    if (scroller && canScrollHorizontally(scroller)) {
-        const step = calculateScrollStep(scroller.clientWidth);
-        scroller.scrollBy({ left: direction === 'next' ? step : -step, behavior: 'smooth' });
+    if (record.scroller && canScrollHorizontally(record.scroller)) {
+        const step = calculateScrollStep(record.scroller.clientWidth);
+        record.scroller.scrollBy({ left: direction === 'next' ? step : -step, behavior: 'smooth' });
     } else {
         dispatchLeanbackArrow(direction);
     }
@@ -52,7 +50,6 @@ function makeButton(host, row, direction) {
     button.textContent = direction === 'next' ? '›' : '‹';
     button.title = direction === 'next' ? 'Ver siguientes videos' : 'Ver videos anteriores';
     button.setAttribute('aria-label', button.title);
-    button.addEventListener('pointerdown', event => event.stopPropagation());
     button.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
@@ -63,27 +60,31 @@ function makeButton(host, row, direction) {
     return button;
 }
 function updateButtons(record) {
-    const scroller = record.scroller;
-    if (scroller && canScrollHorizontally(scroller)) {
-        const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-        const pos = clampScrollPosition(scroller.scrollLeft, scroller.scrollWidth, scroller.clientWidth);
+    if (record.scroller && canScrollHorizontally(record.scroller)) {
+        const max = Math.max(0, record.scroller.scrollWidth - record.scroller.clientWidth);
+        const pos = clampScrollPosition(record.scroller.scrollLeft, record.scroller.scrollWidth, record.scroller.clientWidth);
         record.previous.disabled = pos <= 2;
         record.next.disabled = pos >= max - 2;
     } else {
+        // Leanback shelves move by focus events; their true bounds are not
+        // exposed as scrollLeft, so keep both controls available.
         record.previous.disabled = false;
         record.next.disabled = false;
     }
 }
 function attachRow(row) {
     if (!row || !row.isConnected) return;
-    const existing = records.get(row);
     const scroller = findScroller(row);
+    const existing = records.get(row);
     if (existing) {
         if (existing.scroller !== scroller) {
             existing.scroller?.removeEventListener('scroll', existing.onScroll);
             existing.resizeObserver?.disconnect();
             existing.scroller = scroller;
-            if (scroller) scroller.addEventListener('scroll', existing.onScroll, { passive: true });
+            if (scroller) {
+                scroller.classList.add('vt-carousel-scroll');
+                scroller.addEventListener('scroll', existing.onScroll, { passive: true });
+            }
         }
         updateButtons(existing);
         return;
@@ -95,7 +96,7 @@ function attachRow(row) {
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     if (scroller) scroller.classList.add('vt-carousel-scroll');
 
-    const record = { row, host, scroller, drag: null, previous: null, next: null, onScroll: null };
+    const record = { row, host, scroller, previous: null, next: null, onScroll: null };
     record.previous = makeButton(host, row, 'previous');
     record.next = makeButton(host, row, 'next');
     record.onScroll = () => updateButtons(record);
@@ -116,50 +117,6 @@ function attachRow(row) {
         });
         record.resizeObserver.observe(row);
     }
-
-    const dragSurface = scroller || row;
-    dragSurface.addEventListener('pointerdown', event => {
-        if (event.pointerType !== 'mouse' || event.button !== 0) return;
-        if (event.target.closest('.vt-carousel-nav, button, a, input, textarea, select, [contenteditable="true"]')) return;
-        record.drag = { id: event.pointerId, x: event.clientX, lastX: event.clientX, moved: false, remainder: 0 };
-        try { dragSurface.setPointerCapture(event.pointerId); } catch {}
-    });
-    dragSurface.addEventListener('pointermove', event => {
-        const drag = record.drag;
-        if (!drag || drag.id !== event.pointerId) return;
-        const delta = event.clientX - drag.lastX;
-        if (!drag.moved && Math.abs(event.clientX - drag.x) < 8) return;
-        drag.moved = true;
-        event.preventDefault();
-        if (record.scroller && canScrollHorizontally(record.scroller)) {
-            record.scroller.scrollLeft = clampScrollPosition(
-                record.scroller.scrollLeft - delta, record.scroller.scrollWidth, record.scroller.clientWidth
-            );
-        } else {
-            drag.remainder += delta;
-            while (Math.abs(drag.remainder) >= 64) {
-                const direction = drag.remainder < 0 ? 'next' : 'previous';
-                dispatchLeanbackArrow(direction);
-                drag.remainder += drag.remainder < 0 ? 64 : -64;
-            }
-        }
-        drag.lastX = event.clientX;
-        row.classList.add('vt-carousel-dragging');
-    });
-    const endDrag = event => {
-        if (!record.drag || (event.pointerId !== undefined && record.drag.id !== event.pointerId)) return;
-        if (record.drag.moved) {
-            suppressClickUntil = Date.now() + 500;
-            suppressClickRow = row;
-        }
-        record.drag = null;
-        row.classList.remove('vt-carousel-dragging');
-        updateButtons(record);
-    };
-    dragSurface.addEventListener('pointerup', endDrag);
-    dragSurface.addEventListener('pointercancel', endDrag);
-    dragSurface.addEventListener('lostpointercapture', endDrag);
-
     records.set(row, record);
     updateButtons(record);
 }
@@ -172,28 +129,15 @@ function initialize() {
     const style = document.createElement('style');
     style.id = 'vt-mouse-carousel-style';
     style.textContent = [
-        '.vt-carousel-scroll{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;overscroll-behavior-x:contain;cursor:grab!important}',
+        '.vt-carousel-scroll{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;overscroll-behavior-x:contain}',
         '.vt-carousel-scroll::-webkit-scrollbar{display:none!important}',
-        '.vt-carousel-dragging{cursor:grabbing!important;user-select:none!important}',
-        '.vt-carousel-button-host>.vt-carousel-nav{position:absolute!important;top:50%!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;width:48px!important;height:76px!important;min-width:48px!important;padding:0!important;border:1px solid rgba(255,255,255,.45)!important;border-radius:12px!important;background:rgba(12,16,22,.88)!important;color:#fff!important;font:42px/1 Arial,sans-serif!important;opacity:.92!important;cursor:pointer!important;transform:translateY(-50%)!important;box-shadow:0 3px 16px rgba(0,0,0,.5)!important;pointer-events:auto!important}',
+        '.vt-carousel-button-host>.vt-carousel-nav{position:absolute!important;top:50%!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;width:48px!important;height:76px!important;min-width:48px!important;padding:0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:12px!important;background:rgba(12,16,22,.9)!important;color:#fff!important;font:42px/1 Arial,sans-serif!important;opacity:.95!important;cursor:pointer!important;transform:translateY(-50%)!important;box-shadow:0 3px 16px rgba(0,0,0,.5)!important;pointer-events:auto!important}',
         '.vt-carousel-button-host>.vt-carousel-nav-previous{left:6px!important}',
         '.vt-carousel-button-host>.vt-carousel-nav-next{right:6px!important}',
         '.vt-carousel-button-host>.vt-carousel-nav:hover,.vt-carousel-button-host>.vt-carousel-nav:focus-visible{background:#1769aa!important;opacity:1!important;outline:2px solid #fff!important}',
-        '.vt-carousel-button-host>.vt-carousel-nav:disabled{opacity:.42!important;cursor:default!important}'
+        '.vt-carousel-button-host>.vt-carousel-nav:disabled{opacity:.38!important;cursor:default!important}'
     ].join('');
     document.head.appendChild(style);
-
-    document.addEventListener('click', event => {
-        if (Date.now() > suppressClickUntil) { suppressClickRow = null; return; }
-        if (event.target.closest?.('.vt-carousel-nav')) return;
-        const clickedRow = event.target.closest?.(ROW_SELECTOR);
-        if (!clickedRow || clickedRow !== suppressClickRow) return;
-        event.preventDefault();
-        event.stopPropagation();
-        event.stopImmediatePropagation();
-        suppressClickUntil = 0;
-        suppressClickRow = null;
-    }, true);
 
     scan();
     const observer = new MutationObserver(mutations => {
