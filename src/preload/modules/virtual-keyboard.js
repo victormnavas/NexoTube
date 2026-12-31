@@ -125,14 +125,15 @@ module.exports = async () => {
 
     const rows = () => numeric ? [
         '1234567890'.split('').map(value => ({ label: value, value })),
-        '@#$%&-*+'.split('').map(value => ({ label: value, value })),
-        ['ABC', '(', ')', '/', ':', ';', '⌫'].map((value, i) => i === 0
+        '@#$%&-*+!?'.split('').map(value => ({ label: value, value })),
+        ['ABC', '(', ')', '/', ':', ';', '¿', '¡', '⌫'].map((value, i) => i === 0
             ? { label: value, action: 'alpha' }
             : value === '⌫' ? { label: value, action: 'backspace' } : { label: value, value }),
+        [{ label: '⇧', action: 'shift' }, ...'áéíóúüñ'.split('').map(value => ({ label: shifted ? value.toUpperCase() : value, value: shifted ? value.toUpperCase() : value }))],
         [{ label: 'Space', action: 'space', wide: true }, { label: 'Enter', action: 'enter', wide: true }, { label: 'Hide', action: 'hide' }]
     ] : [
         'qwertyuiop'.split('').map(value => ({ label: shifted ? value.toUpperCase() : value, value: shifted ? value.toUpperCase() : value })),
-        'asdfghjkl'.split('').map(value => ({ label: shifted ? value.toUpperCase() : value, value: shifted ? value.toUpperCase() : value })),
+        'asdfghjklñ'.split('').map(value => ({ label: shifted ? value.toUpperCase() : value, value: shifted ? value.toUpperCase() : value })),
         [{ label: '⇧', action: 'shift' }, ...'zxcvbnm'.split('').map(value => ({ label: shifted ? value.toUpperCase() : value, value: shifted ? value.toUpperCase() : value })), { label: '⌫', action: 'backspace' }],
         [{ label: '123', action: 'numeric' }, { label: ',', value: ',' }, { label: 'Space', action: 'space', wide: true }, { label: '.', value: '.' }, { label: '@', value: '@' }, { label: 'Enter', action: 'enter', wide: true }, { label: 'Hide', action: 'hide' }]
     ]
