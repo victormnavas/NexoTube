@@ -73,9 +73,8 @@ function updateButtons(record) {
     }
 }
 function isInteractiveTarget(target, row) {
-    return !!target?.closest?.('button, a, input, textarea, select, [role="button"], .vt-carousel-nav') ||
+    return !!target?.closest?.('button, input, textarea, select, [role="button"], .vt-carousel-nav') ||
         !!target?.closest?.('[data-no-shelf-drag]') ||
-        !!target?.closest?.('.vt-carousel-nav') ||
         !row.contains(target);
 }
 function installDrag(record) {
@@ -98,6 +97,7 @@ function installDrag(record) {
         const delta = event.clientX - drag.startX;
         if (!drag.moved && Math.abs(delta) < DRAG_THRESHOLD) return;
         drag.moved = true;
+        row.classList.add('vt-carousel-dragging');
         if (record.scroller && canScrollHorizontally(record.scroller)) {
             record.scroller.scrollLeft = drag.startScroll - delta;
             updateButtons(record);
@@ -150,10 +150,7 @@ function attachRow(row) {
 
     row.classList.add('vt-carousel-row');
     if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
-    if (scroller) {
-        scroller.classList.add('vt-carousel-scroll');
-        scroller.addEventListener('scroll', () => updateButtons(record), { passive: true });
-    }
+    if (scroller) scroller.classList.add('vt-carousel-scroll');
     const record = { row, scroller, previous: null, next: null, onScroll: null, drag: null, suppressClickUntil: 0 };
     record.onScroll = () => updateButtons(record);
     record.previous = makeButton(row, 'previous');
