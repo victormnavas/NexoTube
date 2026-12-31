@@ -2,7 +2,7 @@ const fs = require('fs')
 const path = require('path')
 const { appId } = require('./constants.js')
 
-const PROJECT_URL = 'https://github.com/shy1132/VacuumTube'
+const PROJECT_URL = 'https://github.com/victormnavas/NexoTube'
 const RELEASES_URL = `${PROJECT_URL}/releases/latest`
 const FLATPAK_URL = `https://flathub.org/apps/${appId}`
 
@@ -35,7 +35,7 @@ function detectInstallation({
     if (!isPackaged) return { type: 'development', canAutoUpdate: false };
 
     if (platform === 'win32') {
-        const uninstaller = path.win32.join(path.win32.dirname(exePath), 'Uninstall VacuumTube.exe')
+        const uninstaller = path.win32.join(path.win32.dirname(exePath), 'Uninstall NexoTube.exe')
         const installed = existsSync(uninstaller)
         return {
             type: installed ? 'installer' : 'portable',
@@ -58,9 +58,9 @@ function getManualDownloadUrl(platform = process.platform, arch = process.arch, 
 
     if (platform === 'win32') {
         const windowsArch = arch === 'arm64' ? 'arm64' : 'x64'
-        return `${RELEASES_URL}/download/VacuumTube-${windowsArch}-Portable.zip`;
+        return `${RELEASES_URL}/download/NexoTube-${windowsArch}-Portable.zip`;
     } else if (platform === 'darwin') {
-        return `${RELEASES_URL}/download/VacuumTube-universal.dmg`;
+        return `${RELEASES_URL}/download/NexoTube-universal.dmg`;
     } else if (platform === 'linux') {
         if (installationType === 'flatpak') return FLATPAK_URL;
     }
