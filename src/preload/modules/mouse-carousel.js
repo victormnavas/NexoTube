@@ -25,6 +25,10 @@ const KEY_RIGHT = 32783;
 function canScrollHorizontally(element) {
     return !!element && element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 4;
 }
+function isNativeHorizontalScroller(element, overflowX) {
+    return canScrollHorizontally(element) &&
+        ['auto', 'scroll', 'overlay', 'hidden'].includes(String(overflowX || '').toLowerCase());
+}
 function calculateScrollStep(clientWidth) {
     return Math.max(180, Math.round((Number(clientWidth) || 0) * 0.8));
 }
@@ -33,10 +37,10 @@ function clampScrollPosition(scrollLeft, scrollWidth, clientWidth) {
     return Math.max(0, Math.min(max, Number(scrollLeft) || 0));
 }
 function createLeanbackKeyEvent(type, keyCode) {
-    const event = new Event(type, { bubbles: true, cancelable: true });
-    // Leanback reads Starboard key codes rather than browser arrow key codes.
-    Object.defineProperty(event, 'keyCode', { configurable: true, get: () => keyCode });
-    Object.defineProperty(event, 'which', { configurable: true, get: () => keyCode });
+    // Match the exact event construction already used by NexoTube's working
+    // mouse-wheel navigation. Leanback reads Starboard keyCode values.
+    const event = new Event(type);
+    event.keyCode = keyCode;
     return event;
 }
 function dispatchLeanbackArrow(direction) {
@@ -47,7 +51,14 @@ function dispatchLeanbackArrow(direction) {
 function findScroller(row) {
     if (!row) return null;
     const candidates = [...row.querySelectorAll(SCROLLER_SELECTOR), row];
-    return candidates.find(canScrollHorizontally) || null;
+    // Do not mistake a wide but non-scrollable wrapper for the carousel track:
+    // assigning scrollLeft to such an element changes a number but moves no UI.
+    for (const candidate of candidates) {
+        if (!canScrollHorizontally(candidate)) continue;
+        const overflowX = window.getComputedStyle(candidate).overflowX;
+        if (isNativeHorizontalScroller(candidate, overflowX)) return candidate;
+    }
+    return null;
 }
 function getShelfFromTarget(target) {
     if (!target || target.nodeType !== Node.ELEMENT_NODE) return null;
@@ -68,16 +79,23 @@ function scrollShelf(state, direction) {
     if (!state.row?.isConnected) return;
     const scroller = findScroller(state.row);
     state.scroller = scroller;
-    if (canScrollHorizontally(scroller)) {
+    if (scroller && isNativeHorizontalScroller(scroller, window.getComputedStyle(scroller).overflowX)) {
         const step = calculateScrollStep(scroller.clientWidth);
         const before = scroller.scrollLeft;
         const requested = before + (direction === 'next' ? step : -step);
         scroller.scrollLeft = clampScrollPosition(requested, scroller.scrollWidth, scroller.clientWidth);
-        // Some Leanback tracks report overflow but are translated rather than
-        // natively scrollable. Only then use the platform's native TV action.
-        if (Math.abs(scroller.scrollLeft - before) < 1) dispatchLeanbackArrow(direction);
-        updateButtonState(state);
+        // If the browser refuses to move this track, use Leanback's own
+        // navigation action instead of silently consuming the click.
+        if (Math.abs(scroller.scrollLeft - before) < 1) {
+            dispatchLeanbackArrow(direction);
+        }
+        requestAnimationFrame(() => updateButtonState(state));
     } else {
+        // Restore focus to the card under the pointer before sending the same
+        // Starboard key event used by the already-working wheel navigation.
+        if (state.lastFocused?.isConnected) {
+            state.lastFocused.focus({ preventScroll: true });
+        }
         dispatchLeanbackArrow(direction);
     }
 }
@@ -266,6 +284,7 @@ module.exports = () => {
     else document.addEventListener('DOMContentLoaded', initialize, { once: true });
 };
 module.exports.canScrollHorizontally = canScrollHorizontally;
+module.exports.isNativeHorizontalScroller = isNativeHorizontalScroller;
 module.exports.calculateScrollStep = calculateScrollStep;
 module.exports.clampScrollPosition = clampScrollPosition;
 module.exports.createLeanbackKeyEvent = createLeanbackKeyEvent;
