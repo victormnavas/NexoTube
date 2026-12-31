@@ -217,7 +217,7 @@ function initialize() {
                 scan(target);
                 let ancestor = target.closest(ROW_SELECTOR);
                 while (ancestor) {
-                    attachRow(ancestor);
+                    if (!ancestor.querySelector(ROW_SELECTOR)) attachRow(ancestor);
                     ancestor = ancestor.parentElement?.closest(ROW_SELECTOR) || null;
                 }
             }
@@ -236,3 +236,4 @@ module.exports.calculateScrollStep = calculateScrollStep;
 module.exports.clampScrollPosition = clampScrollPosition;
 module.exports.dispatchLeanbackArrow = dispatchLeanbackArrow;
 module.exports.createLeanbackKeyEvent = createLeanbackKeyEvent;
+module.exports.ROW_SELECTOR = ROW_SELECTOR;
