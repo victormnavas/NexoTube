@@ -1,6 +1,6 @@
 // Mouse-operated on-screen keyboard for text fields.
 const functions = require('../util/functions')
-const keyboardUtils = require('./virtual-keyboard-utils')
+const keyboardUtils = require('../util/virtual-keyboard-utils')
 
 module.exports = async () => {
     await functions.waitForCondition(() => !!document.body)
