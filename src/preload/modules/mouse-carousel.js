@@ -2,10 +2,10 @@
 // Buttons live inside their own shelf. Dragging uses window-level pointer
 // listeners (never pointer capture), so every gesture ends cleanly on pointerup.
 const ROW_SELECTOR = [
-    'ytlr-horizontal-list-renderer',
-    'ytlr-horizontal-card-list-renderer',
-    '.ytlr-horizontal-list-renderer',
-    '.ytlr-horizontal-card-list-renderer'
+    'ytlr-horizontal-list-renderer', 'ytlr-horizontal-card-list-renderer',
+    'ytlr-rich-shelf-renderer', 'ytlr-movie-shelf-renderer',
+    'ytlr-shelf-renderer', 'ytlr-item-section-renderer',
+    '.ytlr-horizontal-list-renderer', '.ytlr-horizontal-card-list-renderer'
 ].join(',');
 const INNER_SCROLL_SELECTOR = '#items, .items, [role="list"], [role="listbox"], [class*="items"], [class*="list"]';
 const records = new WeakMap();
@@ -144,6 +144,10 @@ function attachRow(row) {
             existing.scroller = scroller;
             scroller?.addEventListener('scroll', existing.onScroll, { passive: true });
         }
+        // YouTube replaces shelf contents during navigation and lazy loading.
+        // The WeakMap survives that replacement, so restore removed controls.
+        if (!existing.previous?.isConnected) existing.previous = makeButton(row, 'previous');
+        if (!existing.next?.isConnected) existing.next = makeButton(row, 'next');
         updateButtons(existing);
         return;
     }
@@ -181,6 +185,8 @@ function scan(root = document) {
     // A parent shelf can wrap another horizontal list. Only attach controls to
     // the innermost actual list so one row never gets controls for another.
     for (const row of candidates) {
+        // Prefer the innermost list when a shelf renderer wraps a horizontal
+        // list; this prevents duplicate arrows on the same visual carousel.
         if (row.querySelector(ROW_SELECTOR)) continue;
         attachRow(row);
     }
@@ -206,8 +212,14 @@ function initialize() {
         for (const mutation of mutations) {
             const target = mutation.target?.nodeType === Node.ELEMENT_NODE ? mutation.target : null;
             if (target) {
-                const row = target.matches(ROW_SELECTOR) ? target : target.closest(ROW_SELECTOR);
-                if (row && !row.querySelector(ROW_SELECTOR)) attachRow(row);
+                // Scan the changed subtree and its shelf ancestors. This catches
+                // both newly-created lists and controls removed by YouTube rerenders.
+                scan(target);
+                let ancestor = target.closest(ROW_SELECTOR);
+                while (ancestor) {
+                    attachRow(ancestor);
+                    ancestor = ancestor.parentElement?.closest(ROW_SELECTOR) || null;
+                }
             }
             for (const node of mutation.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) scan(node);
         }
