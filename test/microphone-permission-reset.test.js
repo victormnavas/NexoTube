@@ -23,7 +23,7 @@ function createUserData(t) {
 
 function macOptions(userData, appVersion = '1.8.2') {
     return {
-        appId: 'rocks.shy.VacuumTube',
+        appId: 'com.nexotube.desktop',
         appVersion,
         isPackaged: true,
         platform: 'darwin',
@@ -31,18 +31,18 @@ function macOptions(userData, appVersion = '1.8.2') {
     };
 }
 
-test('resets only the VacuumTube microphone decision with tccutil', async () => {
+test('resets only the NexoTube microphone decision with tccutil', async () => {
     let command = null;
     let args = null;
 
-    await resetMicrophonePermission('rocks.shy.VacuumTube', (receivedCommand, receivedArgs, callback) => {
+    await resetMicrophonePermission('com.nexotube.desktop', (receivedCommand, receivedArgs, callback) => {
         command = receivedCommand;
         args = receivedArgs;
         callback(null)
     })
 
     assert.equal(command, '/usr/bin/tccutil')
-    assert.deepEqual(args, [ 'reset', 'Microphone', 'rocks.shy.VacuumTube' ])
+    assert.deepEqual(args, [ 'reset', 'Microphone', 'com.nexotube.desktop' ])
 })
 
 test('resets microphone permission on the first packaged macOS launch', async (t) => {
@@ -55,7 +55,7 @@ test('resets microphone permission on the first packaged macOS launch', async (t
     })
 
     assert.equal(didReset, true)
-    assert.deepEqual(resetCalls, [ 'rocks.shy.VacuumTube' ])
+    assert.deepEqual(resetCalls, [ 'com.nexotube.desktop' ])
     assert.equal(fs.readFileSync(path.join(userData, versionMarkerName), 'utf-8'), '1.8.2\n')
 })
 
