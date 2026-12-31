@@ -72,7 +72,7 @@ module.exports = () => {
 
     //Right-click acts as Back, except inside editable fields where the native
     //context menu remains useful for text selection and copy/paste.
-    const isTextEditingTarget = (target) => !!target?.closest?.('input, textarea, [contenteditable="true"]')
+    const isTextEditingTarget = (target) => !!(target?.isContentEditable || target?.closest?.('input, textarea, [contenteditable="true"]'))
 
     window.addEventListener('mousedown', (e) => {
         if (e.button !== 2 || isTextEditingTarget(e.target)) return;
