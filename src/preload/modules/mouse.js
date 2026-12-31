@@ -70,12 +70,19 @@ module.exports = () => {
         setTimeout(() => wheelThrottled = false, wheelThrottle)
     }, { passive: false, capture: true })
 
-    //right click to go back
+    //Right-click acts as Back, except inside editable fields where the native
+    //context menu remains useful for text selection and copy/paste.
+    const isTextEditingTarget = (target) => !!target?.closest?.('input, textarea, [contenteditable="true"]')
+
     window.addEventListener('mousedown', (e) => {
-        if (e.button === 2) {
-            simulateKeyDown(BACK)
-            setTimeout(() => simulateKeyUp(BACK), 50)
-        }
+        if (e.button !== 2 || isTextEditingTarget(e.target)) return;
+        e.preventDefault()
+        simulateKeyDown(BACK)
+        setTimeout(() => simulateKeyUp(BACK), 50)
+    })
+
+    window.addEventListener('contextmenu', (e) => {
+        if (!isTextEditingTarget(e.target)) e.preventDefault()
     })
 
     //make mouse disappear after a bit of no movement
