@@ -42,7 +42,7 @@ function findScroller(row) {
     return null;
 }
 
-function makeButton(row, direction) {
+function makeButton(buttonHost, row, direction) {
     const button = document.createElement('button')
     button.type = 'button'
     button.className = `vt-carousel-nav vt-carousel-nav-${direction}`
@@ -64,12 +64,34 @@ function makeButton(row, direction) {
             behavior: 'smooth'
         })
     })
-    row.appendChild(button)
+    buttonHost.appendChild(button)
     return button;
+}
+
+function positionButtons(record) {
+    if (record.buttonHost === record.row) {
+        record.previous.style.top = '50%'
+        record.next.style.top = '50%'
+        record.previous.style.left = '4px'
+        record.next.style.right = '4px'
+        return;
+    }
+
+    const rowRect = record.row.getBoundingClientRect()
+    const hostRect = record.buttonHost.getBoundingClientRect()
+    const top = rowRect.top - hostRect.top + rowRect.height / 2
+    const left = rowRect.left - hostRect.left + 4
+    const right = hostRect.right - rowRect.right + 4
+
+    record.previous.style.top = `${top}px`
+    record.next.style.top = `${top}px`
+    record.previous.style.left = `${left}px`
+    record.next.style.right = `${right}px`
 }
 
 function updateButtons(record) {
     const { scroller, previous, next } = record
+    positionButtons(record)
     const overflow = canScrollHorizontally(scroller)
     const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth)
     const position = clampScrollPosition(scroller.scrollLeft, scroller.scrollWidth, scroller.clientWidth)
@@ -101,16 +123,21 @@ function attachRow(row) {
         existing.next.remove()
     }
 
-    row.classList.add('vt-carousel-row')
-    scroller.classList.add('vt-carousel-scroll')
-    if (getComputedStyle(row).position === 'static') row.style.position = 'relative'
+    const buttonHost = scroller === row ? row.parentElement : row
+    if (!buttonHost) return;
 
-    const previous = makeButton(row, 'previous')
-    const next = makeButton(row, 'next')
+    row.classList.add('vt-carousel-row')
+    buttonHost.classList.add('vt-carousel-button-host')
+    scroller.classList.add('vt-carousel-scroll')
+    if (getComputedStyle(buttonHost).position === 'static') buttonHost.style.position = 'relative'
+
+    const previous = makeButton(buttonHost, row, 'previous')
+    const next = makeButton(buttonHost, row, 'next')
 
     const record = {
         row,
         scroller,
+        buttonHost,
         previous,
         next,
         drag: null,
@@ -205,7 +232,7 @@ function initialize() {
             user-select: none !important;
             scroll-behavior: auto !important;
         }
-        .vt-carousel-row > .vt-carousel-nav {
+        .vt-carousel-button-host > .vt-carousel-nav {
             position: absolute;
             top: 50%;
             z-index: 10000;
@@ -221,15 +248,15 @@ function initialize() {
             transform: translateY(-50%);
             box-shadow: 0 2px 12px rgba(0,0,0,.35);
         }
-        .vt-carousel-row > .vt-carousel-nav-previous { left: 4px; }
-        .vt-carousel-row > .vt-carousel-nav-next { right: 4px; }
-        .vt-carousel-row > .vt-carousel-nav:hover,
-        .vt-carousel-row > .vt-carousel-nav:focus-visible {
+        .vt-carousel-button-host > .vt-carousel-nav-previous { left: 4px; }
+        .vt-carousel-button-host > .vt-carousel-nav-next { right: 4px; }
+        .vt-carousel-button-host > .vt-carousel-nav:hover,
+        .vt-carousel-button-host > .vt-carousel-nav:focus-visible {
             background: rgba(45,45,45,.98);
             outline: 2px solid rgba(255,255,255,.9);
             outline-offset: 2px;
         }
-        .vt-carousel-row > .vt-carousel-nav[hidden] {
+        .vt-carousel-button-host > .vt-carousel-nav[hidden] {
             display: none !important;
         }
     `
