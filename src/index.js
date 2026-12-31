@@ -22,7 +22,7 @@ const commandLineOptions = {
 
 const argv = parseCommandLine(process.argv.slice(process.defaultApp ? 2 : 1))
 
-electron.app.setName('VacuumTube')
+electron.app.setName('NexoTube')
 
 let userData = electron.app.getPath('userData')
 
@@ -52,7 +52,7 @@ let windowDeeplink = null;
 
 async function main() {
     if (argv['version']) {
-        process.stdout.write(`VacuumTube ${package.version}\n`, () => { //console.log then process.exit isn't safe since console.log is async, so that's why it's done with process.stdout instead
+        process.stdout.write(`NexoTube ${package.version}\n`, () => { //console.log then process.exit isn't safe since console.log is async, so that's why it's done with process.stdout instead
             process.exit(0)
         })
 
@@ -361,7 +361,7 @@ async function createWindow() {
             preload: path.join(__dirname, 'preload/index.js'),
             spellcheck: false //no use for this here, downloads a file in background on linux (hunspell)
         },
-        title: 'VacuumTube'
+        title: 'NexoTube'
     })
 
     // Ensure the *content* area (excluding OS window borders) stays 16:9 on all platforms.
@@ -454,7 +454,7 @@ async function createWindow() {
         win.webContents.send('blur')
     })
 
-    //keep window title as VacuumTube
+    //keep window title as NexoTube
     win.on('page-title-updated', (e) => {
         e.preventDefault()
     })
@@ -578,6 +578,6 @@ main().catch((err) => {
     //without this, the process would stay running with no window
 
     console.error('Failed to start', err)
-    electron.dialog.showErrorBox('VacuumTube failed to start', err?.stack || String(err)) //i don't like doing this but it's a rare case and it's not worth risking another failure by launching a pretty window for it
+    electron.dialog.showErrorBox('NexoTube failed to start', err?.stack || String(err)) //i don't like doing this but it's a rare case and it's not worth risking another failure by launching a pretty window for it
     electron.app.exit(1)
 })
