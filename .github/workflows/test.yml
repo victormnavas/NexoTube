@@ -63,7 +63,14 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
-      - name: Build Windows unpacked application
-        run: npm run windows:build-unpacked
-      - name: Verify application bundle
-        run: if (!(Test-Path 'dist/win-unpacked/resources/app.asar')) { throw 'Packaged app archive not found' }
+      - name: Build Windows installers and portable packages
+        run: npm run windows:build
+      - name: Verify Windows release artifacts
+        shell: pwsh
+        run: |
+          $executables = Get-ChildItem dist -Filter '*.exe' -File
+          $archives = Get-ChildItem dist -Filter '*.zip' -File
+          if ($executables.Count -eq 0) { throw 'No Windows installer executable was generated' }
+          if ($archives.Count -eq 0) { throw 'No Windows portable ZIP was generated' }
+          $executables | ForEach-Object { Write-Host "Installer: $($_.Name)" }
+          $archives | ForEach-Object { Write-Host "Portable: $($_.Name)" }
