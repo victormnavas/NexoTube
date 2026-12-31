@@ -23,7 +23,8 @@ module.exports = async () => {
     panel.hidden = true
 
     const isEditable = (element) => {
-        if (!element || element.isContentEditable) return !!element;
+        if (!element || element.disabled || element.readOnly) return false;
+        if (element.isContentEditable) return true;
         if (element.tagName === 'TEXTAREA') return true;
         if (element.tagName !== 'INPUT') return false;
         return !['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'].includes(element.type)
@@ -54,7 +55,7 @@ module.exports = async () => {
             } catch {
                 const result = keyboardUtils.replaceRange(target.value, start, end, value);
                 target.value = result.value;
-                target.setSelectionRange?.(result.caret, result.caret);
+                try { target.setSelectionRange(result.caret, result.caret) } catch { /* unsupported input type */ }
             }
             dispatchInput()
         }
