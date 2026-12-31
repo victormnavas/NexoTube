@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
-const { canScrollHorizontally, calculateScrollStep, clampScrollPosition } = require('../src/preload/modules/mouse-carousel')
+const { canScrollHorizontally, calculateScrollStep, clampScrollPosition, createLeanbackKeyEvent } = require('../src/preload/modules/mouse-carousel')
 const { upgradeThumbnailUrl } = require('../src/preload/modules/thumbnail-quality')
 
 test('detects horizontal overflow in video shelves', () => {
@@ -30,4 +30,13 @@ test('does not rewrite avatars, unrelated hosts, or already-max thumbnails', () 
     assert.equal(upgradeThumbnailUrl(avatar), avatar)
     assert.equal(upgradeThumbnailUrl(unrelated), unrelated)
     assert.equal(upgradeThumbnailUrl(maximum), maximum)
+})
+
+test('edge buttons emit VacuumTube Leanback key codes, not browser arrow codes', () => {
+    const nextDown = createLeanbackKeyEvent('keydown', 32783)
+    const previousUp = createLeanbackKeyEvent('keyup', 32782)
+    assert.equal(nextDown.type, 'keydown')
+    assert.equal(nextDown.keyCode, 32783)
+    assert.equal(previousUp.type, 'keyup')
+    assert.equal(previousUp.keyCode, 32782)
 })
