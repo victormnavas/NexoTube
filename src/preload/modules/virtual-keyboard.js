@@ -1,5 +1,6 @@
 // Mouse-operated on-screen keyboard for text fields.
 const functions = require('../util/functions')
+const keyboardUtils = require('./virtual-keyboard-utils')
 
 module.exports = async () => {
     await functions.waitForCondition(() => !!document.body)
@@ -47,12 +48,13 @@ module.exports = async () => {
             document.execCommand('insertText', false, value)
             dispatchInput()
         } else {
-            const start = target.selectionStart ?? target.value.length;
-            const end = target.selectionEnd ?? start;
+            const { start, end } = keyboardUtils.getSelection(target);
             try {
                 target.setRangeText(value, start, end, 'end')
             } catch {
-                target.value = target.value.slice(0, start) + value + target.value.slice(end)
+                const result = keyboardUtils.replaceRange(target.value, start, end, value);
+                target.value = result.value;
+                target.setSelectionRange?.(result.caret, result.caret);
             }
             dispatchInput()
         }
@@ -64,15 +66,23 @@ module.exports = async () => {
     }
 
     function backspace() {
-        if (!target?.isConnected || target.isContentEditable) return;
+        if (!target?.isConnected) return;
         target.focus({ preventScroll: true })
-        const start = target.selectionStart ?? target.value.length;
-        const end = target.selectionEnd ?? start;
-        const from = start === end ? Math.max(0, start - 1) : start;
+        if (target.isContentEditable) {
+            document.execCommand('delete', false)
+            dispatchInput()
+            return;
+        }
+
+        const { start, end } = keyboardUtils.getSelection(target);
+        const range = keyboardUtils.getBackspaceRange(target.value, start, end);
+        if (range.start === range.end) return;
         try {
-            target.setRangeText('', from, end, 'end')
+            target.setRangeText('', range.start, range.end, 'end')
         } catch {
-            target.value = target.value.slice(0, from) + target.value.slice(end)
+            const result = keyboardUtils.replaceRange(target.value, range.start, range.end, '');
+            target.value = result.value;
+            target.setSelectionRange?.(result.caret, result.caret);
         }
         dispatchInput()
     }
@@ -80,13 +90,35 @@ module.exports = async () => {
     function pressEnter() {
         if (!target?.isConnected) return;
         target.focus({ preventScroll: true })
-        for (const type of ['keydown', 'keyup']) {
-            target.dispatchEvent(new KeyboardEvent(type, {
-                key: 'Enter',
-                code: 'Enter',
-                bubbles: true,
-                cancelable: true
-            }))
+        if (target.isContentEditable) {
+            document.execCommand('insertLineBreak', false)
+            dispatchInput()
+            return;
+        }
+        if (target.tagName === 'TEXTAREA') {
+            insertText('\\n')
+            return;
+        }
+
+        const keydown = new KeyboardEvent('keydown', {
+            key: 'Enter',
+            code: 'Enter',
+            keyCode: 13,
+            which: 13,
+            bubbles: true,
+            cancelable: true
+        });
+        target.dispatchEvent(keydown)
+        target.dispatchEvent(new KeyboardEvent('keyup', {
+            key: 'Enter',
+            code: 'Enter',
+            keyCode: 13,
+            which: 13,
+            bubbles: true,
+            cancelable: true
+        }))
+        if (!keydown.defaultPrevented) {
+            target.form?.requestSubmit?.()
         }
     }
 
