@@ -17,6 +17,11 @@ const SCROLLER_SELECTOR = [
     '#items', '.items', '[role="list"]', '[role="listbox"]',
     '[class*="items"]', '[class*="list"]', '[class*="carousel"]'
 ].join(',');
+const CARD_SELECTOR = [
+    'ytlr-video-renderer', 'ytlr-compact-video-renderer', 'ytlr-movie-renderer',
+    'ytlr-rich-item-renderer', 'ytlr-playlist-video-renderer',
+    'ytlr-compact-radio-renderer', 'a[href*="/watch"], a[href*="/playlist"]'
+].join(',');
 const DRAG_THRESHOLD = 7;
 const KEY_DRAG_STEP = 72;
 const KEY_LEFT = 32782;
@@ -64,6 +69,30 @@ function getShelfFromTarget(target) {
     if (!target || target.nodeType !== Node.ELEMENT_NODE) return null;
     return target.closest(ROW_SELECTOR);
 }
+function getVisibleCardBounds(row, viewportWidth, viewportHeight) {
+    if (!row?.querySelectorAll) return null;
+    const cards = [...row.querySelectorAll(CARD_SELECTOR)];
+    const visible = cards.map(card => card.getBoundingClientRect()).filter(rect =>
+        rect.width >= 100 && rect.height >= 80 && rect.right > 0 &&
+        rect.left < viewportWidth && rect.bottom > 0 && rect.top < viewportHeight
+    );
+    if (!visible.length) return null;
+    return {
+        left: Math.max(0, Math.min(...visible.map(rect => rect.left))),
+        right: Math.min(viewportWidth, Math.max(...visible.map(rect => rect.right))),
+        top: Math.max(0, Math.min(...visible.map(rect => rect.top))),
+        bottom: Math.min(viewportHeight, Math.max(...visible.map(rect => rect.bottom)))
+    };
+}
+function calculateControlPositions(bounds, viewportWidth, viewportHeight) {
+    if (!bounds || bounds.right - bounds.left < 120 || bounds.bottom - bounds.top < 60) return null;
+    const centerY = Math.max(42, Math.min(viewportHeight - 42, (bounds.top + bounds.bottom) / 2));
+    return {
+        previousLeft: Math.max(4, Math.min(viewportWidth - 50, bounds.left + 6)),
+        nextLeft: Math.max(4, Math.min(viewportWidth - 50, bounds.right - 52)),
+        centerY
+    };
+}
 function updateButtonState(state) {
     const row = state.row;
     const scroller = findScroller(row);
@@ -109,12 +138,25 @@ function positionOverlay(state) {
         state.overlay.hidden = true;
         return;
     }
+    // Anchor controls to the actual visible video cards, not the shelf renderer's
+    // outer box (which can extend into YouTube's Home/Music navigation area).
+    const cardBounds = getVisibleCardBounds(state.row, innerWidth, innerHeight);
+    const safeBounds = cardBounds || {
+        left: Math.max(96, rect.left),
+        right: Math.min(innerWidth, rect.right),
+        top: rect.top,
+        bottom: rect.bottom
+    };
+    const positions = calculateControlPositions(safeBounds, innerWidth, innerHeight);
+    if (!positions) {
+        state.overlay.hidden = true;
+        return;
+    }
     state.overlay.hidden = false;
-    const centerY = Math.max(42, Math.min(innerHeight - 42, rect.top + rect.height / 2));
-    state.previous.style.left = Math.max(8, rect.left + 8) + 'px';
-    state.next.style.left = Math.min(innerWidth - 54, rect.right - 54) + 'px';
-    state.previous.style.top = centerY + 'px';
-    state.next.style.top = centerY + 'px';
+    state.previous.style.left = positions.previousLeft + 'px';
+    state.next.style.left = positions.nextLeft + 'px';
+    state.previous.style.top = positions.centerY + 'px';
+    state.next.style.top = positions.centerY + 'px';
     updateButtonState(state);
 }
 function initialize() {
@@ -288,4 +330,6 @@ module.exports.isNativeHorizontalScroller = isNativeHorizontalScroller;
 module.exports.calculateScrollStep = calculateScrollStep;
 module.exports.clampScrollPosition = clampScrollPosition;
 module.exports.createLeanbackKeyEvent = createLeanbackKeyEvent;
+module.exports.getVisibleCardBounds = getVisibleCardBounds;
+module.exports.calculateControlPositions = calculateControlPositions;
 module.exports.ROW_SELECTOR = ROW_SELECTOR;
