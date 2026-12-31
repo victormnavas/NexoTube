@@ -45,4 +45,4 @@ jobs:
       - name: Build Linux unpacked application
         run: npm run linux:build-unpacked
       - name: Verify application bundle
-        run: test -f dist/linux-unpacked/NexoTube
+        run: test -f dist/linux-unpacked/resources/app.asar
