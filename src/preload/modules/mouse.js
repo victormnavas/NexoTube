@@ -86,7 +86,62 @@ module.exports = () => {
         }
     }, 20)
 
-    window.addEventListener('pointermove', mouseUsed, true)
-    window.addEventListener('pointerdown', mouseUsed, true)
+    // Keep the pointer and Leanback's focus state in sync. Leanback exposes many
+    // controls as custom elements, so include both native and TV-style focusables.
+    const focusableSelector = [
+        'button:not([disabled])',
+        'a[href]',
+        'input:not([disabled])',
+        'select:not([disabled])',
+        'textarea:not([disabled])',
+        '[role="button"]',
+        '[tabindex]:not([tabindex="-1"])',
+        '.focusable',
+        '.vt-focusable'
+    ].join(',')
+
+    let hovered = null;
+    const clearHover = () => {
+        if (hovered) hovered.classList.remove('vt-mouse-hover')
+        hovered = null;
+    }
+
+    window.addEventListener('pointermove', (e) => {
+        mouseUsed()
+
+        const target = e.target?.closest?.(focusableSelector) || null;
+        if (target === hovered) return;
+
+        clearHover()
+        if (!target || target.closest('#vt-settings-overlay-root.vt-settings-hidden')) return;
+
+        hovered = target
+        hovered.classList.add('vt-mouse-hover')
+    }, true)
+
+    window.addEventListener('pointerdown', (e) => {
+        mouseUsed()
+
+        if (e.button !== 0) return;
+        const target = e.target?.closest?.(focusableSelector)
+        if (target && typeof target.focus === 'function') {
+            target.focus({ preventScroll: true })
+        }
+    }, true)
+
     window.addEventListener('pointerup', mouseUsed, true)
+    window.addEventListener('pointerleave', clearHover, true)
+
+    const style = document.createElement('style')
+    style.id = 'vt-mouse-navigation-style'
+    style.textContent = `
+        .vt-mouse-hover {
+            outline: 2px solid rgba(255, 255, 255, .82) !important;
+            outline-offset: 3px !important;
+        }
+        #vt-settings-overlay-root .vt-focusable.vt-mouse-hover {
+            outline-color: var(--yt-spec-text-primary, #fff) !important;
+        }
+    `
+    document.head.appendChild(style)
 }
