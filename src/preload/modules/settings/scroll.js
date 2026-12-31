@@ -55,6 +55,12 @@ function scrollTo(element) {
     }
 }
 
+// Convert a pointer drag distance into the matching content scroll distance.
+function offsetFromPointer(startOffset, pointerDelta, trackHeight, thumbHeight, scrollRange) {
+    const travel = Math.max(1, trackHeight - thumbHeight)
+    return startOffset + (pointerDelta / travel) * scrollRange
+}
+
 function reset() {
     apply(0)
 }
@@ -90,6 +96,43 @@ function attach(viewportElement, listElement, thumbElement) {
     viewport.addEventListener('touchend', endDrag, { passive: true })
     viewport.addEventListener('touchcancel', endDrag, { passive: true })
 
+    // Allow the scrollbar thumb itself to be dragged with a mouse.
+    let pointerStartY = 0;
+    let offsetStart = 0;
+    let pointerDragging = false;
+
+    thumb.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        pointerDragging = true;
+        pointerStartY = e.clientY;
+        offsetStart = offset;
+        list.style.transition = 'none';
+        thumb.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        e.stopPropagation();
+    })
+
+    thumb.addEventListener('pointermove', (e) => {
+        if (!pointerDragging) return;
+        const trackHeight = viewport.clientHeight;
+        const thumbHeight = thumb.getBoundingClientRect().height;
+        apply(offsetFromPointer(
+            offsetStart,
+            e.clientY - pointerStartY,
+            trackHeight,
+            thumbHeight,
+            maxOffset()
+        ))
+    })
+
+    const endPointerDrag = () => {
+        pointerDragging = false;
+        list.style.transition = '';
+    }
+    thumb.addEventListener('pointerup', endPointerDrag)
+    thumb.addEventListener('pointercancel', endPointerDrag)
+    thumb.addEventListener('lostpointercapture', endPointerDrag)
+
     window.addEventListener('wheel', (e) => {
         if (!viewport.contains(e.target)) return;
 
@@ -102,5 +145,6 @@ module.exports = {
     attach,
     scrollTo,
     reset,
-    refresh: () => apply(offset)
+    refresh: () => apply(offset),
+    offsetFromPointer
 }
