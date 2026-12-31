@@ -83,7 +83,7 @@ module.exports = async () => {
         } catch {
             const result = keyboardUtils.replaceRange(target.value, range.start, range.end, '');
             target.value = result.value;
-            target.setSelectionRange?.(result.caret, result.caret);
+            try { target.setSelectionRange(result.caret, result.caret) } catch { /* unsupported input type */ }
         }
         dispatchInput()
     }
@@ -97,7 +97,7 @@ module.exports = async () => {
             return;
         }
         if (target.tagName === 'TEXTAREA') {
-            insertText('\\n')
+            insertText('\n')
             return;
         }
 
