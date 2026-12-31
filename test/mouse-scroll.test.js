@@ -8,5 +8,5 @@ test('scrollbar drag maps the thumb travel to the content scroll range', () => {
 })
 
 test('scrollbar drag handles a track with no available thumb travel', () => {
-    assert.equal(offsetFromPointer(40, 100, 50, 60, 300), 30040)
+    assert.equal(offsetFromPointer(40, 100, 50, 60, 300), 40)
 })
