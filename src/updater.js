@@ -4,7 +4,7 @@ const { appId } = require('./constants.js')
 
 const PROJECT_URL = 'https://github.com/victormnavas/NexoTube'
 const RELEASES_URL = `${PROJECT_URL}/releases/latest`
-const FLATPAK_URL = `https://flathub.org/apps/${appId}`
+const FLATPAK_URL = PROJECT_URL
 
 let app;
 let autoUpdater;
