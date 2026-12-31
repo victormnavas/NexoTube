@@ -1,8 +1,8 @@
 const package = require('../package.json')
 
 // Keep the renderer, Innertube, BotGuard and googlevideo requests on the
-// same older Leanback identity. Newer Cobalt identities can cause YouTube
-// to select encrypted streams or stricter playback-attestation paths.
+// same older Leanback identity. Newer Cobalt identities have been associated
+// with encrypted-stream and stricter playback-attestation experiments.
 const youtubeUserAgent = `Mozilla/5.0 (PS4; Leanback Shell) Cobalt/19.lts.0-qa; compatible; VacuumTube/${package.version}`
 const defaultUserAgent = `VacuumTube/${package.version}`
 
