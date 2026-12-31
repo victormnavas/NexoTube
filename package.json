@@ -13,7 +13,7 @@
         "linux:build-appimage": "electron-builder --linux appimage"
     },
     "keywords": [],
-    "author": "shy (shy@shy.rocks)",
+    "author": "NexoTube contributors",
     "license": "MIT",
     "desktopName": "com.nexotube.desktop",
     "build": {
@@ -33,7 +33,6 @@
                 }
             },
             "syncDesktopName": true,
-            "maintainer": "shy@shy.rocks",
             "target": [
                 {
                     "target": "deb",
@@ -107,7 +106,7 @@
             "entitlements": "build/entitlements.mac.plist",
             "entitlementsInherit": "build/entitlements.mac.inherit.plist",
             "extendInfo": {
-                "NSMicrophoneUsageDescription": "VacuumTube uses the microphone only when you use YouTube voice search."
+                "NSMicrophoneUsageDescription": "NexoTube uses the microphone only when you use YouTube voice search."
             },
             "target": [
                 {
