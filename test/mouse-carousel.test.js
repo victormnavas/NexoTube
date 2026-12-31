@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
-const { canScrollHorizontally, calculateScrollStep, clampScrollPosition, createLeanbackKeyEvent, ROW_SELECTOR } = require('../src/preload/modules/mouse-carousel')
+const { canScrollHorizontally, isNativeHorizontalScroller, calculateScrollStep, clampScrollPosition, createLeanbackKeyEvent, ROW_SELECTOR } = require('../src/preload/modules/mouse-carousel')
 const { upgradeThumbnailUrl } = require('../src/preload/modules/thumbnail-quality')
 
 test('detects horizontal overflow in video shelves', () => {
@@ -8,6 +8,15 @@ test('detects horizontal overflow in video shelves', () => {
     assert.equal(canScrollHorizontally({ clientWidth: 500, scrollWidth: 502 }), false)
     assert.equal(canScrollHorizontally({ clientWidth: 0, scrollWidth: 900 }), false)
     assert.equal(canScrollHorizontally(null), false)
+})
+test('only genuine overflow containers use native horizontal scrolling', () => {
+    const overflowing = { clientWidth: 400, scrollWidth: 900 }
+    assert.equal(isNativeHorizontalScroller(overflowing, 'auto'), true)
+    assert.equal(isNativeHorizontalScroller(overflowing, 'scroll'), true)
+    assert.equal(isNativeHorizontalScroller(overflowing, 'hidden'), true)
+    assert.equal(isNativeHorizontalScroller(overflowing, 'visible'), false)
+    assert.equal(isNativeHorizontalScroller(overflowing, 'clip'), false)
+    assert.equal(isNativeHorizontalScroller({ clientWidth: 400, scrollWidth: 402 }, 'auto'), false)
 })
 test('edge navigation advances by most of the visible shelf width', () => {
     assert.equal(calculateScrollStep(1000), 800)
