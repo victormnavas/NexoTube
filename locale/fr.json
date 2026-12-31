@@ -6,7 +6,7 @@
     "steam_controller_notice": "Votre manette externe n'est pas détectée ? Essayez le plugin steamdeck-input-disabler de Decky.",
     "encryption_error": {
       "title": "Une erreur est survenue",
-      "text": "Impossible de décoder cette vidéo. Les films ne sont pas pris en charge dans VacuumTube en raison de leur chiffrement. Si ce problème survient avec d'autres vidéos, essayez de vous connecter ou de changer de compte.",
+      "text": "Impossible de décoder cette vidéo. Les films ne sont pas pris en charge dans NexoTube en raison de leur chiffrement. Si ce problème survient avec d'autres vidéos, essayez de vous connecter ou de changer de compte.",
       "switch_accounts": "Changer de compte",
       "okay": "OK"
     }
@@ -14,17 +14,17 @@
   "settings": {
     "generic": {
       "title": "Paramètres",
-      "description": "Ouvre le panneau des paramètres de VacuumTube. Vous pouvez y accéder à tout moment en appuyant sur Ctrl+O sur votre clavier.",
-      "button_label": "Ouvrir les paramètres de VacuumTube",
+      "description": "Ouvre le panneau des paramètres de NexoTube. Vous pouvez y accéder à tout moment en appuyant sur Ctrl+O sur votre clavier.",
+      "button_label": "Ouvrir les paramètres de NexoTube",
       "hint": "Utilisez les flèches directionnelles pour naviguer",
       "option_count": "{count} options",
-      "translate": "Aidez à traduire VacuumTube en {language}",
+      "translate": "Aidez à traduire NexoTube en {language}",
       "ratio": "{on} sur {total}"
     },
     "categories": {
       "general": {
         "title": "Général",
-        "description": "Comportement de la fenêtre VacuumTube."
+        "description": "Comportement de la fenêtre NexoTube."
       },
       "playback": {
         "title": "Lecture",
@@ -164,7 +164,7 @@
     },
     "fullscreen": {
       "title": "Plein écran",
-      "description": "Active le mode plein écran et fait en sorte que VacuumTube démarre toujours dans ce mode."
+      "description": "Active le mode plein écran et fait en sorte que NexoTube démarre toujours dans ce mode."
     },
     "no_window_decorations": {
       "title": "Supprimer les décorations de fenêtre",
@@ -172,15 +172,15 @@
     },
     "keep_on_top": {
       "title": "Toujours au premier plan",
-      "description": "Active le mode Toujours au premier plan et fait en sorte que VacuumTube démarre avec sa fenêtre épinglée au-dessus de toutes les autres."
+      "description": "Active le mode Toujours au premier plan et fait en sorte que NexoTube démarre avec sa fenêtre épinglée au-dessus de toutes les autres."
     },
     "auto_update": {
       "title": "Mises à jour automatiques",
-      "description": "Télécharge les nouvelles versions en arrière-plan et les installe lorsque VacuumTube est fermé. Lorsque cette option est désactivée, vous pouvez toujours rechercher des mises à jour depuis la page À propos."
+      "description": "Télécharge les nouvelles versions en arrière-plan et les installe lorsque NexoTube est fermé. Lorsque cette option est désactivée, vous pouvez toujours rechercher des mises à jour depuis la page À propos."
     },
     "pause_on_blur": {
       "title": "Mettre en pause en arrière-plan",
-      "description": "Met en pause la vidéo lorsque VacuumTube perd le focus, par exemple lorsque vous changez de fenêtre ou réduisez l'application."
+      "description": "Met en pause la vidéo lorsque NexoTube perd le focus, par exemple lorsque vous changez de fenêtre ou réduisez l'application."
     },
     "default_guest_mode": {
       "title": "Mode invité par défaut",
@@ -201,9 +201,9 @@
     "features": {
       "title": "Fonctionnalités",
       "notice_title": "Ne fait pas partie de l'expérience par défaut",
-      "notice_description": "Ces fonctionnalités facultatives étendent VacuumTube au-delà de l'expérience YouTube classique pour téléviseur. Activez-les ci-dessous pour confirmer que vous comprenez qu'elles reposent sur le fonctionnement interne de YouTube et qu'elles peuvent être modifiées ou cesser de fonctionner sans préavis.",
+      "notice_description": "Ces fonctionnalités facultatives étendent NexoTube au-delà de l'expérience YouTube classique pour téléviseur. Activez-les ci-dessous pour confirmer que vous comprenez qu'elles reposent sur le fonctionnement interne de YouTube et qu'elles peuvent être modifiées ou cesser de fonctionner sans préavis.",
       "enable_title": "Activer les fonctionnalités facultatives",
-      "enable_description": "Je comprends que ces fonctionnalités ne font pas partie de l'expérience standard de VacuumTube et qu'elles peuvent être modifiées ou cesser de fonctionner.",
+      "enable_description": "Je comprends que ces fonctionnalités ne font pas partie de l'expérience standard de NexoTube et qu'elles peuvent être modifiées ou cesser de fonctionner.",
       "settings": {
         "music_mode": {
           "title": "Mode Musique",
@@ -238,11 +238,11 @@
     },
     "device_discoverability": {
       "title": "Détection des appareils",
-      "description": "Permet à l'application mobile YouTube de détecter VacuumTube sur les appareils connectés au même réseau local. Redémarrez l'application après modification."
+      "description": "Permet à l'application mobile YouTube de détecter NexoTube sur les appareils connectés au même réseau local. Redémarrez l'application après modification."
     },
     "mac_permissions": {
       "title": "Autorisations",
-      "description": "Gérez les autorisations macOS utilisées par VacuumTube.",
+      "description": "Gérez les autorisations macOS utilisées par NexoTube.",
       "microphone_title": "Microphone",
       "microphone_description": "Utilisé uniquement lorsque vous lancez une recherche vocale sur YouTube.",
       "status_label": "État",
@@ -250,12 +250,12 @@
       "request_microphone": "Demander l'accès au microphone",
       "open_microphone_settings": "Ouvrir les réglages du microphone macOS",
       "reset_microphone": "Dépannage : réinitialiser la demande d'autorisation",
-      "relaunch_app": "Redémarrer VacuumTube",
-      "restart_required": "Les modifications effectuées dans les réglages macOS nécessitent un redémarrage de VacuumTube.",
+      "relaunch_app": "Redémarrer NexoTube",
+      "restart_required": "Les modifications effectuées dans les réglages macOS nécessitent un redémarrage de NexoTube.",
       "request_granted": "L'accès au microphone est autorisé. Aucune demande d'autorisation supplémentaire n'est nécessaire.",
       "request_not_determined": "macOS n'a pas encore affiché de demande d'autorisation. Utilisez l'option Réinitialiser la demande d'autorisation, puis réessayez.",
       "request_denied_help": "macOS n'affichera plus la demande d'autorisation tant que l'accès est refusé. Activez-le dans les réglages macOS, puis redémarrez l'application.",
-      "request_failed": "VacuumTube n'a pas pu demander l'autorisation d'accès au microphone. Ouvrez les réglages macOS et redémarrez l'application après avoir modifié l'autorisation.",
+      "request_failed": "NexoTube n'a pas pu demander l'autorisation d'accès au microphone. Ouvrez les réglages macOS et redémarrez l'application après avoir modifié l'autorisation.",
       "resetting_microphone": "Réinitialisation de la décision d'autorisation du microphone enregistrée par macOS...",
       "statuses": {
         "not-determined": "Non demandé",
@@ -302,16 +302,16 @@
       },
       "updates": {
         "idle_title": "Mises à jour",
-        "idle_detail": "Vérifiez si une nouvelle version de VacuumTube est disponible.",
+        "idle_detail": "Vérifiez si une nouvelle version de NexoTube est disponible.",
         "check_now": "Rechercher des mises à jour",
         "checking_title": "Recherche de mises à jour…",
-        "checking_detail": "Recherche de la dernière version de VacuumTube.",
+        "checking_detail": "Recherche de la dernière version de NexoTube.",
         "checking_button": "Recherche en cours…",
         "current_title": "Votre application est à jour",
-        "current_detail": "VacuumTube {version} est la dernière version disponible.",
+        "current_detail": "NexoTube {version} est la dernière version disponible.",
         "check_again": "Vérifier à nouveau",
-        "available_title": "VacuumTube {version} est disponible",
-        "available_automatic_detail": "Téléchargez la mise à jour maintenant, puis redémarrez VacuumTube lorsqu'elle sera prête.",
+        "available_title": "NexoTube {version} est disponible",
+        "available_automatic_detail": "Téléchargez la mise à jour maintenant, puis redémarrez NexoTube lorsqu'elle sera prête.",
         "available_manual_detail": "Téléchargez la dernière version et remplacez votre version actuelle.",
         "download_update": "Télécharger la mise à jour",
         "download_latest": "Télécharger la dernière version",
@@ -319,7 +319,7 @@
         "downloading_detail": "Téléchargement de la mise à jour : {percent} %.",
         "downloading_button": "Téléchargement… {percent} %",
         "ready_title": "Mise à jour prête à être installée",
-        "ready_detail": "Redémarrez VacuumTube pour installer la version {version}.",
+        "ready_detail": "Redémarrez NexoTube pour installer la version {version}.",
         "install_update": "Redémarrer et installer",
         "error_title": "Impossible de rechercher les mises à jour",
         "error_detail": "Vérifiez votre connexion Internet et réessayez, ou consultez la page des versions.",
