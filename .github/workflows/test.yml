@@ -23,6 +23,9 @@ jobs:
         run: npm ci
       - name: Run unit tests
         run: npm test
+      - name: Validate locale JSON files
+        run: |
+          node -e "const fs=require('fs'); for (const file of fs.readdirSync('locale').filter(file => file.endsWith('.json'))) JSON.parse(fs.readFileSync('locale/' + file, 'utf8'))"
       - name: Check JavaScript syntax
         run: |
           find src test -type f -name '*.js' -print0 | xargs -0 -n1 node --check
