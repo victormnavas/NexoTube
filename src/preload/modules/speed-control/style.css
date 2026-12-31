@@ -1,8 +1,7 @@
 #vt-speed-indicator {
     position: fixed;
     bottom: 80px;
-    left: 50%;
-    transform: translateX(-50%);
+    right: 24px;
     background-color: rgba(0, 0, 0, 0.5);
     color: white;
     padding: 12px 24px;
@@ -17,6 +16,7 @@
 
 #vt-speed-indicator.visible {
     opacity: 1;
+    pointer-events: auto;
 }
 
 .vt-speed-icon {
@@ -31,7 +31,24 @@
     content: '\edf6';
 }
 
+.vt-speed-button {
+    min-width: 34px;
+    height: 34px;
+    margin: 0 8px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .16);
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.vt-speed-button:hover {
+    background: rgba(255, 255, 255, .3);
+}
+
 .vt-speed-text {
+    cursor: pointer;
     font-size: 18px;
     font-weight: 500;
     min-width: 30px;
