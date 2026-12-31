@@ -81,10 +81,14 @@ function updateButtons(record) {
 }
 
 function attachRow(row) {
-    const scroller = findScroller(row)
-    if (!scroller) return;
-
     const existing = records.get(row)
+    const scroller = findScroller(row)
+    if (!scroller) {
+        if (existing) updateButtons(existing)
+        return;
+    }
+
+
     if (existing?.scroller === scroller) {
         updateButtons(existing)
         return;
@@ -92,6 +96,7 @@ function attachRow(row) {
 
     if (existing) {
         existing.scroller.removeEventListener('scroll', existing.onScroll)
+        existing.resizeObserver?.disconnect()
         existing.previous.remove()
         existing.next.remove()
     }
