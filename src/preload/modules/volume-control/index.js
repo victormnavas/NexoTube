@@ -35,6 +35,53 @@ module.exports = async () => {
     const volumeIndicatorElement = createVolumeIndicator()
     document.body.appendChild(volumeIndicatorElement)
 
+    const volumeIconButton = document.getElementById('vt-volume-icon')
+    const volumeBarContainer = volumeIndicatorElement.querySelector('.vt-volume-bar-container')
+    let draggingVolume = false;
+
+    function setVolumeFromPointer(e) {
+        const rect = volumeBarContainer.getBoundingClientRect()
+        if (!rect.width) return;
+        volume = Math.round(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * 100)
+        muted = false;
+        setVolume()
+        showVolumeIndicator()
+    }
+
+    volumeIconButton.setAttribute('role', 'button')
+    volumeIconButton.setAttribute('tabindex', '0')
+    volumeIconButton.setAttribute('aria-label', 'Toggle mute')
+    volumeIconButton.addEventListener('click', () => {
+        muted = !muted;
+        setVolume()
+        showVolumeIndicator()
+    })
+
+    volumeBarContainer.setAttribute('role', 'slider')
+    volumeBarContainer.setAttribute('tabindex', '0')
+    volumeBarContainer.setAttribute('aria-label', 'Volume')
+    volumeBarContainer.setAttribute('aria-valuemin', '0')
+    volumeBarContainer.setAttribute('aria-valuemax', '100')
+    volumeBarContainer.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        draggingVolume = true;
+        volumeBarContainer.setPointerCapture(e.pointerId)
+        setVolumeFromPointer(e)
+        e.preventDefault()
+    })
+    volumeBarContainer.addEventListener('pointermove', (e) => {
+        if (draggingVolume) setVolumeFromPointer(e)
+    })
+    const endVolumeDrag = () => { draggingVolume = false }
+    volumeBarContainer.addEventListener('pointerup', endVolumeDrag)
+    volumeBarContainer.addEventListener('pointercancel', endVolumeDrag)
+
+    volumeIndicatorElement.addEventListener('pointerenter', () => clearTimeout(volumeTimeout))
+    volumeIndicatorElement.addEventListener('pointerleave', () => {
+        clearTimeout(volumeTimeout)
+        volumeTimeout = setTimeout(() => volumeIndicatorElement.classList.remove('visible'), 900)
+    })
+
     function showVolumeIndicator() {
         const indicator = document.getElementById('vt-volume-indicator')
         const bar = document.getElementById('vt-volume-bar')
@@ -142,8 +189,14 @@ module.exports = async () => {
         return false;
     })
 
-    //player can change sometimes
+    // Show the interactive volume control when the pointer enters the video player.
+    const attachedPlayers = new WeakSet()
     setInterval(() => {
+        for (const player of document.querySelectorAll('.html5-video-player')) {
+            if (attachedPlayers.has(player)) continue;
+            attachedPlayers.add(player)
+            player.addEventListener('mouseenter', showVolumeIndicator)
+        }
         setVolume(true)
     }, 100)
 }
