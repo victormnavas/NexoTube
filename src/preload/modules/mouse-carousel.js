@@ -12,6 +12,7 @@ const ROW_SELECTOR = [
 const INNER_SCROLL_SELECTOR = '#items, .items, [role="list"], [role="listbox"]'
 const records = new WeakMap()
 let suppressClickUntil = 0
+let suppressClickRow = null
 
 function canScrollHorizontally(element) {
     return !!element
@@ -190,7 +191,10 @@ function attachRow(row) {
         const drag = record.drag
         if (!drag || (event.pointerId !== undefined && drag.pointerId !== event.pointerId)) return;
 
-        if (drag.moved) suppressClickUntil = Date.now() + 450;
+        if (drag.moved) {
+            suppressClickUntil = Date.now() + 450
+            suppressClickRow = row
+        }
         record.drag = null
         scroller.classList.remove('vt-carousel-dragging')
         scroller.style.scrollBehavior = record.originalScrollBehavior
@@ -263,13 +267,18 @@ function initialize() {
     document.head.appendChild(style)
 
     document.addEventListener('click', (event) => {
-        if (Date.now() > suppressClickUntil) return;
+        if (Date.now() > suppressClickUntil) {
+            suppressClickRow = null
+            return;
+        }
         if (event.target.closest?.('.vt-carousel-nav')) return;
-        if (!event.target.closest?.(ROW_SELECTOR)) return;
+        const clickedRow = event.target.closest?.(ROW_SELECTOR)
+        if (!clickedRow || clickedRow !== suppressClickRow) return;
         event.preventDefault()
         event.stopPropagation()
         event.stopImmediatePropagation()
         suppressClickUntil = 0
+        suppressClickRow = null
     }, true)
 
     scan()
