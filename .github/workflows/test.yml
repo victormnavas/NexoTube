@@ -50,12 +50,9 @@ jobs:
         run: npm ci
       - name: Build Windows installers and portable packages
         run: npm run windows:build
-      - name: Verify Windows release artifacts
+      - name: Verify Windows x64 installer
         shell: pwsh
         run: |
-          $executables = Get-ChildItem dist -Filter '*.exe' -File
-          $archives = Get-ChildItem dist -Filter '*.zip' -File
-          if ($executables.Count -eq 0) { throw 'No Windows installer executable was generated' }
-          if ($archives.Count -eq 0) { throw 'No Windows portable ZIP was generated' }
-          $executables | ForEach-Object { Write-Host "Installer: $($_.Name)" }
-          $archives | ForEach-Object { Write-Host "Portable: $($_.Name)" }
+          if (!(Test-Path 'dist/NexoTube-Setup.exe')) { throw 'Windows x64 installer not found' }
+          if (!(Test-Path 'dist/NexoTube-Setup.exe.blockmap')) { throw 'Windows installer blockmap not found' }
+          if (!(Test-Path 'dist/latest.yml')) { throw 'Windows update metadata not found' }
