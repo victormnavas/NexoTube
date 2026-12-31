@@ -26,7 +26,7 @@ function canScrollHorizontally(element) {
     return !!element && element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 4;
 }
 function calculateScrollStep(clientWidth) {
-    return Math.max(220, Math.round((Number(clientWidth) || 0) * 0.78));
+    return Math.max(180, Math.round((Number(clientWidth) || 0) * 0.8));
 }
 function clampScrollPosition(scrollLeft, scrollWidth, clientWidth) {
     const max = Math.max(0, (Number(scrollWidth) || 0) - (Number(clientWidth) || 0));
