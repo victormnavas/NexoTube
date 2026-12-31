@@ -24,9 +24,9 @@ module.exports = async () => {
     function createSpeedIndicator() {
         return el('div', { id: 'vt-speed-indicator' }, [
             el('div', { id: 'vt-speed-icon', className: 'vt-speed-icon' }),
-            el('button', { id: 'vt-speed-decrease', className: 'vt-speed-button', textContent: '−', title: 'Decrease playback speed' }),
+            el('button', { id: 'vt-speed-decrease', type: 'button', className: 'vt-speed-button', textContent: '−', title: 'Decrease playback speed', 'aria-label': 'Decrease playback speed' }),
             el('span', { id: 'vt-speed-text', className: 'vt-speed-text', title: 'Reset playback speed' }),
-            el('button', { id: 'vt-speed-increase', className: 'vt-speed-button', textContent: '+', title: 'Increase playback speed' })
+            el('button', { id: 'vt-speed-increase', type: 'button', className: 'vt-speed-button', textContent: '+', title: 'Increase playback speed', 'aria-label': 'Increase playback speed' })
         ]);
     }
 
