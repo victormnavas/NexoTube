@@ -14,6 +14,8 @@ NexoTube is an independent, mouse-focused fork of [VacuumTube](https://github.co
 
 ## Upstream project documentation
 
+The instructions below describe the original VacuumTube feature set. Until NexoTube publishes its own installers, the upstream download links are **not NexoTube builds**.
+
 <p>
     <a href="https://github.com/shy1132/VacuumTube/stargazers">
       <img alt="Stars" title="Stars" src="https://img.shields.io/github/stars/shy1132/VacuumTube?style=shield&label=%E2%AD%90%20Stars&branch=main&kill_cache=1%22" />
@@ -43,7 +45,7 @@ VacuumTube solves all of this by wrapping it with Electron, pretending to be the
 
 If there's anything that you think makes it look lazy or half-baked, open an issue! The goal is to make it feel as official as possible, while also providing niceties like ad blocking, DeArrow and userstyles.
 
-## Installing
+## Installing the upstream base (not a NexoTube release)
 
 ### Windows
 
