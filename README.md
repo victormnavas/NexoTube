@@ -24,6 +24,19 @@ The YouTube Leanback interface still supplies its own video, search and playlist
 
 ---
 
+## Build NexoTube from source
+
+NexoTube does not have its own published installer yet. To run the current development version:
+
+```bash
+npm ci
+npm start
+```
+
+Build commands are available for Windows, macOS and Linux in `package.json`. The Linux unpacked build is `npm run linux:build-unpacked`.
+
+See [MOUSE_ONLY_ROADMAP.md](MOUSE_ONLY_ROADMAP.md) for the implementation plan and remaining keyboard-free acceptance tests.
+
 ## Upstream project documentation
 
 The instructions below describe the original VacuumTube feature set. Until NexoTube publishes its own installers, the upstream download links are **not NexoTube builds**.
