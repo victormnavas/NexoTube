@@ -45,3 +45,17 @@ jobs:
           if (!(Test-Path 'dist/NexoTube-Setup.exe')) { throw 'Windows x64 installer not found' }
           if (!(Test-Path 'dist/NexoTube-Setup.exe.blockmap')) { throw 'Windows installer blockmap not found' }
           if (!(Test-Path 'dist/latest.yml')) { throw 'Windows update metadata not found' }
+          $installer = Get-Item 'dist/NexoTube-Setup.exe'
+          if ($installer.Length -lt 1MB) { throw 'Windows installer is unexpectedly small' }
+          Get-FileHash 'dist/NexoTube-Setup.exe' -Algorithm SHA256 | Format-List
+      - name: Upload Windows installer artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NexoTube-Windows-x64-installer
+          path: |
+            dist/NexoTube-Setup.exe
+            dist/NexoTube-Setup.exe.blockmap
+            dist/latest.yml
+          if-no-files-found: error
+          retention-days: 30
