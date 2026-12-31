@@ -39,7 +39,7 @@ const configManager = require('./config.js')
 const permissions = require('./permissions.js')
 const updater = require('./updater.js')
 const userstyles = require('./userstyles.js')
-const ua = require('./ua.js')
+const { applyUserAgentForHost, defaultUserAgent, youtubeUserAgent } = require('./youtube-identity.js')
 
 //code
 const youtubeUrl = 'https://www.youtube.com/tv'
@@ -146,7 +146,7 @@ async function main() {
         configManager.save()
     })
 
-    electron.app.userAgentFallback = ua.userAgent; //default for anything not covered below (e.g. workers)
+    electron.app.userAgentFallback = defaultUserAgent; //Keep non-YouTube requests separate from the Leanback identity.
 
     await permissions.resetAfterUpdate({ appId, userData })
 
@@ -234,7 +234,7 @@ async function main() {
     })
 
     electron.session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
-        ua.applyToRequestHeaders(new URL(details.url), details.requestHeaders)
+        applyUserAgentForHost(new URL(details.url).hostname, details.requestHeaders)
 
         callback({
             requestHeaders: details.requestHeaders
@@ -418,11 +418,8 @@ async function createWindow() {
         win.webContents.toggleDevTools()
     }
 
-    await win.loadURL('about:blank') //the metadata override can only be applied once there's a page
-    await ua.applyToWebContents(win.webContents)
-
     console.log(`Loading ${youtubeUrl}`)
-    win.loadURL(youtubeUrl, { userAgent: ua.userAgent })
+    win.loadURL(youtubeUrl, { userAgent: youtubeUserAgent })
 
     //remember fullscreen preference
     win.on('enter-full-screen', () => {
