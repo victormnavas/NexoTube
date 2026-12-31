@@ -71,13 +71,12 @@ function scrollShelf(state, direction) {
     if (canScrollHorizontally(scroller)) {
         const step = calculateScrollStep(scroller.clientWidth);
         const before = scroller.scrollLeft;
-        scroller.scrollBy({ left: direction === 'next' ? step : -step, behavior: 'smooth' });
-        // Some Leanback lists expose a scrollWidth but ignore scrollBy. If the
-        // position cannot change, fall back to the platform's native TV action.
-        requestAnimationFrame(() => {
-            if (Math.abs(scroller.scrollLeft - before) < 1) dispatchLeanbackArrow(direction);
-            updateButtonState(state);
-        });
+        const requested = before + (direction === 'next' ? step : -step);
+        scroller.scrollLeft = clampScrollPosition(requested, scroller.scrollWidth, scroller.clientWidth);
+        // Some Leanback tracks report overflow but are translated rather than
+        // natively scrollable. Only then use the platform's native TV action.
+        if (Math.abs(scroller.scrollLeft - before) < 1) dispatchLeanbackArrow(direction);
+        updateButtonState(state);
     } else {
         dispatchLeanbackArrow(direction);
     }
@@ -132,7 +131,7 @@ function initialize() {
     };
     const state = {
         row: null, scroller: null, lastFocused: null, drag: null,
-        suppressClickUntil: 0, overlay,
+        lastPointer: null, suppressClickUntil: 0, overlay,
         previous: null, next: null
     };
     state.previous = makeButton('previous', 'Ver videos anteriores', '‹');
@@ -176,6 +175,7 @@ function initialize() {
     // Capture pointer movement globally: controls are independent from YouTube
     // DOM, while the active list follows whichever shelf the user points at.
     window.addEventListener('pointermove', event => {
+        state.lastPointer = { x: event.clientX, y: event.clientY };
         if (state.drag && event.pointerId === state.drag.pointerId) {
             const drag = state.drag;
             const delta = event.clientX - drag.startX;
@@ -246,7 +246,13 @@ function initialize() {
     const observer = new MutationObserver(() => {
         if (!state.row?.isConnected) {
             state.row = null;
-            overlay.hidden = true;
+            state.lastFocused = null;
+            if (state.lastPointer) {
+                const underPointer = document.elementFromPoint(state.lastPointer.x, state.lastPointer.y);
+                const replacement = getShelfFromTarget(underPointer);
+                if (replacement) activate(replacement);
+                else overlay.hidden = true;
+            } else overlay.hidden = true;
         } else {
             // The row can remain mounted while YouTube replaces its inner track.
             state.scroller = findScroller(state.row);
