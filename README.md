@@ -12,6 +12,7 @@ NexoTube is an independent, mouse-focused fork of [VacuumTube](https://github.co
 - A floating settings shortcut opens the NexoTube settings overlay without Ctrl+O.
 - The volume indicator becomes a clickable volume slider with a mute toggle when entering the player.
 - Playback speed can be reduced, increased or reset with on-screen buttons.
+- A QWERTY/numeric on-screen keyboard can enter text into focused input fields.
 - The settings overlay scrollbar can be dragged with the mouse; wheel scrolling remains supported.
 
 The YouTube Leanback interface still supplies its own video, search and playlist surfaces. These are being tested and progressively supplemented where pointer interaction is incomplete.
