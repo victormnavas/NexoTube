@@ -21,6 +21,7 @@ div[idomkey="lazy-mdx-volume"] { /*hide ugly legacy volume indicator that appear
 
 #vt-volume-indicator.visible {
     opacity: 1;
+    pointer-events: auto;
 }
 
 .vt-volume-icon {
@@ -29,6 +30,7 @@ div[idomkey="lazy-mdx-volume"] { /*hide ugly legacy volume indicator that appear
     margin-right: 16px;
     font-size: 24px;
     font-family: 'YouTube Icons Outlined';
+    cursor: pointer;
 }
 
 .vt-volume-icon.vt-volume-high::before {
@@ -49,6 +51,8 @@ div[idomkey="lazy-mdx-volume"] { /*hide ugly legacy volume indicator that appear
     background-color: rgba(255, 255, 255, 0.3);
     border-radius: 4px;
     overflow: hidden;
+    cursor: pointer;
+    touch-action: none;
 }
 
 .vt-volume-bar {
