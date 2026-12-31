@@ -6,8 +6,8 @@
     "scripts": {
         "start": "electron .",
         "test": "node --test",
-        "windows:build": "electron-builder --win --publish never",
-        "windows:build-unpacked": "electron-builder --win --dir --publish never"
+        "windows:build": "electron-builder --win nsis --x64 --publish never",
+        "windows:build-unpacked": "electron-builder --win --dir --x64 --publish never"
     },
     "keywords": [],
     "author": "NexoTube contributors",
@@ -56,20 +56,12 @@
         },
         "win": {
             "icon": "./assets/icon.ico",
-            "artifactName": "NexoTube-${arch}-Portable.zip",
+            "artifactName": "NexoTube-Setup.${ext}",
             "target": [
                 {
                     "target": "nsis",
                     "arch": [
-                        "x64",
-                        "arm64"
-                    ]
-                },
-                {
-                    "target": "zip",
-                    "arch": [
-                        "x64",
-                        "arm64"
+                        "x64"
                     ]
                 }
             ]
