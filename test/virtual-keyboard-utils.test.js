@@ -4,7 +4,7 @@ const {
     getSelection,
     getBackspaceRange,
     replaceRange
-} = require('../src/preload/modules/virtual-keyboard-utils');
+} = require('../src/preload/util/virtual-keyboard-utils');
 
 test('reads a normal selection and preserves the selected range', () => {
     const target = { value: 'hello world', selectionStart: 6, selectionEnd: 11 };
