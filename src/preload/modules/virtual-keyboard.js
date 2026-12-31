@@ -27,7 +27,7 @@ module.exports = async () => {
         if (element.isContentEditable) return true;
         if (element.tagName === 'TEXTAREA') return true;
         if (element.tagName !== 'INPUT') return false;
-        return !['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'].includes(element.type)
+        return !['button', 'checkbox', 'color', 'date', 'datetime-local', 'file', 'hidden', 'image', 'month', 'radio', 'range', 'reset', 'submit', 'time', 'week'].includes(element.type)
     }
 
     document.addEventListener('focusin', (e) => {
