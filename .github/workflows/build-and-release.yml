@@ -10,7 +10,7 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
-    name: Build Windows installer and portable packages
+    name: Build Windows x64 installer
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -24,20 +24,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Windows installers and portable packages
+      - name: Build Windows x64 installer
         run: npm run windows:build
 
       - name: Verify Windows release artifacts
         shell: pwsh
         run: |
           $installer = Get-ChildItem dist -Filter 'NexoTube-Setup.exe' -File
-          $x64 = Get-ChildItem dist -Filter 'NexoTube-x64-Portable.zip' -File
-          $arm64 = Get-ChildItem dist -Filter 'NexoTube-arm64-Portable.zip' -File
           $blockmap = Get-ChildItem dist -Filter 'NexoTube-Setup.exe.blockmap' -File
           $latest = Get-ChildItem dist -Filter 'latest.yml' -File
           if ($installer.Count -eq 0) { throw 'Windows installer not found' }
-          if ($x64.Count -eq 0) { throw 'Windows x64 portable package not found' }
-          if ($arm64.Count -eq 0) { throw 'Windows ARM64 portable package not found' }
           if ($blockmap.Count -eq 0) { throw 'Windows installer blockmap not found' }
           if ($latest.Count -eq 0) { throw 'Windows update metadata not found' }
 
@@ -45,8 +41,6 @@ jobs:
         run: |
           gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-Setup.exe --clobber
           gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-Setup.exe.blockmap --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-x64-Portable.zip --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-arm64-Portable.zip --clobber
           gh release upload ${{ github.event.release.tag_name }} dist/latest.yml --clobber
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
