@@ -30,11 +30,15 @@ module.exports = async () => {
         return !['button', 'checkbox', 'color', 'date', 'datetime-local', 'file', 'hidden', 'image', 'month', 'radio', 'range', 'reset', 'submit', 'time', 'week'].includes(element.type)
     }
 
-    document.addEventListener('focusin', (e) => {
-        if (!isEditable(e.target)) return;
-        target = e.target;
+    const rememberEditableTarget = (element) => {
+        if (!isEditable(element)) return;
+        target = element;
         button.disabled = false;
         button.classList.add('vt-keyboard-available')
+    }
+
+    document.addEventListener('focusin', (e) => {
+        rememberEditableTarget(e.target)
     }, true)
 
     function dispatchInput() {
@@ -247,5 +251,6 @@ module.exports = async () => {
     `
     document.head.appendChild(style)
     document.body.append(button, panel)
+    rememberEditableTarget(document.activeElement)
     render()
 }
