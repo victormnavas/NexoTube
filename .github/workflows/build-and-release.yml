@@ -47,10 +47,10 @@ jobs:
       - name: Upload Windows artifacts to release
         if: matrix.platform == 'windows'
         run: |
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-Setup.exe --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-Setup.exe.blockmap --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-x64-Portable.zip --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-arm64-Portable.zip --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-Setup.exe --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-Setup.exe.blockmap --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-x64-Portable.zip --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-arm64-Portable.zip --clobber
           gh release upload ${{ github.event.release.tag_name }} dist/latest.yml --clobber
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,12 +58,12 @@ jobs:
       - name: Upload Mac artifacts to release
         if: matrix.platform == 'mac'
         run: |
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-x64.dmg --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-arm64.dmg --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-universal.dmg --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-x64.zip --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-arm64.zip --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-universal.zip --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-x64.dmg --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-arm64.dmg --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-universal.dmg --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-x64.zip --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-arm64.zip --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-universal.zip --clobber
           gh release upload ${{ github.event.release.tag_name }} dist/latest-mac.yml --clobber
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -71,12 +71,12 @@ jobs:
       - name: Upload Linux artifacts to release
         if: matrix.platform == 'linux'
         run: |
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-amd64.deb --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-arm64.deb --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-x86_64.AppImage --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-arm64.AppImage --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-x64.tar.gz --clobber
-          gh release upload ${{ github.event.release.tag_name }} dist/VacuumTube-arm64.tar.gz --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-amd64.deb --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-arm64.deb --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-x86_64.AppImage --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-arm64.AppImage --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-x64.tar.gz --clobber
+          gh release upload ${{ github.event.release.tag_name }} dist/NexoTube-arm64.tar.gz --clobber
           gh release upload ${{ github.event.release.tag_name }} dist/latest-linux.yml --clobber
           gh release upload ${{ github.event.release.tag_name }} dist/latest-linux-arm64.yml --clobber
         env:
