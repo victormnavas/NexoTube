@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
-const { canScrollHorizontally, isNativeHorizontalScroller, calculateScrollStep, clampScrollPosition, createLeanbackKeyEvent, ROW_SELECTOR } = require('../src/preload/modules/mouse-carousel')
+const { canScrollHorizontally, isNativeHorizontalScroller, calculateScrollStep, clampScrollPosition, createLeanbackKeyEvent, calculateControlPositions, ROW_SELECTOR } = require('../src/preload/modules/mouse-carousel')
 const { upgradeThumbnailUrl } = require('../src/preload/modules/thumbnail-quality')
 
 test('detects horizontal overflow in video shelves', () => {
@@ -46,4 +46,16 @@ test('edge buttons emit VacuumTube Leanback key codes, not browser arrow codes',
     assert.equal(nextDown.keyCode, 32783)
     assert.equal(previousUp.type, 'keyup')
     assert.equal(previousUp.keyCode, 32782)
+})
+
+
+test('positions shelf arrows against visible card bounds, not the page edge', () => {
+    const positions = calculateControlPositions({ left: 142, right: 1180, top: 260, bottom: 520 }, 1280, 720)
+    assert.equal(positions.previousLeft, 148)
+    assert.equal(positions.nextLeft, 1128)
+    assert.equal(positions.centerY, 390)
+})
+
+test('rejects shelf control bounds that are too small to represent a video row', () => {
+    assert.equal(calculateControlPositions({ left: 10, right: 80, top: 20, bottom: 50 }, 1280, 720), null)
 })
