@@ -24,12 +24,46 @@ module.exports = async () => {
     function createSpeedIndicator() {
         return el('div', { id: 'vt-speed-indicator' }, [
             el('div', { id: 'vt-speed-icon', className: 'vt-speed-icon' }),
-            el('span', { id: 'vt-speed-text', className: 'vt-speed-text' })
+            el('button', { id: 'vt-speed-decrease', className: 'vt-speed-button', textContent: '−', title: 'Decrease playback speed' }),
+            el('span', { id: 'vt-speed-text', className: 'vt-speed-text', title: 'Reset playback speed' }),
+            el('button', { id: 'vt-speed-increase', className: 'vt-speed-button', textContent: '+', title: 'Increase playback speed' })
         ]);
     }
 
     const speedIndicatorElement = createSpeedIndicator()
     document.body.appendChild(speedIndicatorElement)
+
+    const speedText = document.getElementById('vt-speed-text')
+    const speedDecrease = document.getElementById('vt-speed-decrease')
+    const speedIncrease = document.getElementById('vt-speed-increase')
+
+    speedDecrease.addEventListener('click', () => {
+        if (!isWatching()) return;
+        setPlaybackRate(-0.25)
+        showSpeedIndicator()
+    })
+    speedIncrease.addEventListener('click', () => {
+        if (!isWatching()) return;
+        setPlaybackRate(0.25)
+        showSpeedIndicator()
+    })
+    speedText.addEventListener('click', () => {
+        if (!isWatching()) return;
+        setPlaybackRate(0)
+        showSpeedIndicator()
+    })
+
+    speedIndicatorElement.addEventListener('pointerenter', () => clearTimeout(speedTimeout))
+    speedIndicatorElement.addEventListener('pointerleave', () => {
+        clearTimeout(speedTimeout)
+        speedTimeout = setTimeout(() => speedIndicatorElement.classList.remove('visible'), 900)
+    })
+
+    document.addEventListener('pointerover', (e) => {
+        const enteredPlayer = e.target?.closest?.('.html5-video-player')
+        const fromPlayer = e.relatedTarget?.closest?.('.html5-video-player')
+        if (enteredPlayer && !fromPlayer) showSpeedIndicator()
+    }, true)
 
     function showSpeedIndicator() {
         const indicator = document.getElementById('vt-speed-indicator')
