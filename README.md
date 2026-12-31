@@ -1,4 +1,19 @@
-# VacuumTube
+# NexoTube
+
+**A mouse-first desktop YouTube Leanback application.**
+
+NexoTube is an independent, mouse-focused fork of [VacuumTube](https://github.com/shy1132/VacuumTube), an Electron wrapper for YouTube Leanback. The goal of this project is to make everyday navigation, playback, settings, search and playlist workflows usable without a physical keyboard.
+
+> **Development status:** this fork is being adapted. Not every workflow is mouse-only yet; features will be implemented and verified incrementally. Keyboard, touch and controller support from the upstream project are preserved wherever possible.
+
+- **Upstream:** [shy1132/VacuumTube](https://github.com/shy1132/VacuumTube)
+- **NexoTube source:** [victormnavas/NexoTube](https://github.com/victormnavas/NexoTube)
+- **License:** MIT (see [LICENSE](LICENSE)); upstream copyright and notices are retained.
+
+---
+
+## Upstream project documentation
+
 <p>
     <a href="https://github.com/shy1132/VacuumTube/stargazers">
       <img alt="Stars" title="Stars" src="https://img.shields.io/github/stars/shy1132/VacuumTube?style=shield&label=%E2%AD%90%20Stars&branch=main&kill_cache=1%22" />
