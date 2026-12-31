@@ -84,7 +84,7 @@ module.exports = () => {
         if ((Date.now() - lastUse) >= 3000) {
             hideCursor()
         }
-    }, 20)
+    }, 250)
 
     // Keep the pointer and Leanback's focus state in sync. Leanback exposes many
     // controls as custom elements, so include both native and TV-style focusables.
