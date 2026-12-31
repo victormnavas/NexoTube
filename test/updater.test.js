@@ -178,7 +178,7 @@ test('manual download links select stable platform artifacts', () => {
     assert.match(getManualDownloadUrl('win32', 'arm64'), /NexoTube-arm64-Portable\.zip$/)
     assert.match(getManualDownloadUrl('win32', 'x64'), /NexoTube-x64-Portable\.zip$/)
     assert.match(getManualDownloadUrl('linux', 'x64'), /\/releases\/latest$/)
-    assert.match(getManualDownloadUrl('linux', 'x64', 'flatpak'), /flathub\.org\/apps\/rocks\.shy\.NexoTube$/)
+    assert.match(getManualDownloadUrl('linux', 'x64', 'flatpak'), /flathub\.org\/apps\/com\.nexotube\.desktop$/)
 })
 
 test('packaged update checks publish the current version and open an allowlisted download', async () => {
