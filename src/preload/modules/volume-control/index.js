@@ -114,20 +114,16 @@ module.exports = async () => {
         }, 1500)
     }
 
-    function setVolume(interval) {
-        if (interval && config.volume !== volume) {
+    function setVolume() {
+        // Persist immediately when a mouse, keyboard or Cast action changes volume.
+        if (config.volume !== volume) {
             configManager.set({ volume })
         }
 
-        let players = document.querySelectorAll('.html5-video-player')
-        for (let player of players) {
-            if (!player?.setVolume) continue;
-
-            if (muted) {
-                player.setVolume(0)
-            } else {
-                player.setVolume(volume)
-            }
+        const players = document.querySelectorAll('.html5-video-player')
+        for (const player of players) {
+            if (typeof player?.setVolume !== 'function') continue;
+            player.setVolume(muted ? 0 : volume)
         }
     }
 
@@ -192,14 +188,36 @@ module.exports = async () => {
         return false;
     })
 
-    // Show the interactive volume control when the pointer enters the video player.
+    // Attach once when a player is inserted instead of polling the DOM every 100 ms.
     const attachedPlayers = new WeakSet()
-    setInterval(() => {
-        for (const player of document.querySelectorAll('.html5-video-player')) {
-            if (attachedPlayers.has(player)) continue;
-            attachedPlayers.add(player)
-            player.addEventListener('mouseenter', showVolumeIndicator)
+    function attachPlayer(player) {
+        if (attachedPlayers.has(player)) return false;
+        attachedPlayers.add(player)
+        player.addEventListener('mouseenter', showVolumeIndicator)
+        return true;
+    }
+
+    function scanForPlayers(node) {
+        if (!node || node.nodeType !== 1) return false;
+        let found = false;
+        if (node.matches?.('.html5-video-player')) found = attachPlayer(node) || found;
+        for (const player of node.querySelectorAll?.('.html5-video-player') || []) {
+            found = attachPlayer(player) || found;
         }
-        setVolume(true)
-    }, 100)
+        return found;
+    }
+
+    scanForPlayers(document.body)
+    setVolume()
+
+    const playerObserver = new MutationObserver((mutations) => {
+        let found = false;
+        for (const mutation of mutations) {
+            for (const node of mutation.addedNodes) {
+                found = scanForPlayers(node) || found;
+            }
+        }
+        if (found) setVolume()
+    })
+    playerObserver.observe(document.body, { childList: true, subtree: true })
 }
