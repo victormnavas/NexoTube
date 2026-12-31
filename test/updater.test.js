@@ -35,7 +35,7 @@ function createUpdaterHarness(checkForUpdates, extra = {}) {
         electron: {
             app: {
                 isPackaged: true,
-                getPath: () => '/Applications/VacuumTube.app/Contents/MacOS/VacuumTube',
+                getPath: () => '/Applications/NexoTube.app/Contents/MacOS/NexoTube',
                 getVersion: () => package.version
             },
             ipcMain: {
@@ -52,7 +52,7 @@ function createUpdaterHarness(checkForUpdates, extra = {}) {
     return { updater, autoUpdater, handlers, listeners, openedUrls, checks };
 }
 
-const appImage = { platform: 'linux', env: { APPIMAGE: '/tmp/VacuumTube.AppImage' } }
+const appImage = { platform: 'linux', env: { APPIMAGE: '/tmp/NexoTube.AppImage' } }
 
 test('development builds do not offer automatic updates', () => {
     assert.deepEqual(detectInstallation({ isPackaged: false }), {
@@ -69,13 +69,13 @@ test('macOS applications use manual downloads while releases are unsigned', () =
 })
 
 test('Windows only enables automatic updates for a detected installer copy', () => {
-    const exePath = 'C:\\Users\\Test\\VacuumTube\\VacuumTube.exe'
+    const exePath = 'C:\\Users\\Test\\NexoTube\\NexoTube.exe'
 
     assert.deepEqual(detectInstallation({
         platform: 'win32',
         exePath,
         isPackaged: true,
-        existsSync: (candidate) => candidate === 'C:\\Users\\Test\\VacuumTube\\Uninstall VacuumTube.exe'
+        existsSync: (candidate) => candidate === 'C:\\Users\\Test\\NexoTube\\Uninstall NexoTube.exe'
     }), {
         type: 'installer',
         canAutoUpdate: true
@@ -96,7 +96,7 @@ test('Linux recognizes Flatpak and AppImage packaging without guessing package m
     assert.deepEqual(detectInstallation({
         platform: 'linux',
         isPackaged: true,
-        env: { FLATPAK_ID: 'rocks.shy.VacuumTube' },
+        env: { FLATPAK_ID: 'com.nexotube.desktop' },
         existsSync: () => false
     }), {
         type: 'flatpak',
@@ -106,7 +106,7 @@ test('Linux recognizes Flatpak and AppImage packaging without guessing package m
     assert.deepEqual(detectInstallation({
         platform: 'linux',
         isPackaged: true,
-        env: { APPIMAGE: '/tmp/VacuumTube.AppImage' },
+        env: { APPIMAGE: '/tmp/NexoTube.AppImage' },
         existsSync: () => false
     }), {
         type: 'appimage',
@@ -174,11 +174,11 @@ test('the settings overlay can ask whether auto updates apply to this install', 
 })
 
 test('manual download links select stable platform artifacts', () => {
-    assert.match(getManualDownloadUrl('darwin', 'arm64'), /VacuumTube-universal\.dmg$/)
-    assert.match(getManualDownloadUrl('win32', 'arm64'), /VacuumTube-arm64-Portable\.zip$/)
-    assert.match(getManualDownloadUrl('win32', 'x64'), /VacuumTube-x64-Portable\.zip$/)
+    assert.match(getManualDownloadUrl('darwin', 'arm64'), /NexoTube-universal\.dmg$/)
+    assert.match(getManualDownloadUrl('win32', 'arm64'), /NexoTube-arm64-Portable\.zip$/)
+    assert.match(getManualDownloadUrl('win32', 'x64'), /NexoTube-x64-Portable\.zip$/)
     assert.match(getManualDownloadUrl('linux', 'x64'), /\/releases\/latest$/)
-    assert.match(getManualDownloadUrl('linux', 'x64', 'flatpak'), /flathub\.org\/apps\/rocks\.shy\.VacuumTube$/)
+    assert.match(getManualDownloadUrl('linux', 'x64', 'flatpak'), /flathub\.org\/apps\/rocks\.shy\.NexoTube$/)
 })
 
 test('packaged update checks publish the current version and open an allowlisted download', async () => {
