@@ -21,15 +21,18 @@ function clampScrollPosition(scrollLeft, scrollWidth, clientWidth) {
     const max = Math.max(0, (Number(scrollWidth) || 0) - (Number(clientWidth) || 0));
     return Math.max(0, Math.min(max, Number(scrollLeft) || 0));
 }
+function createLeanbackKeyEvent(type, keyCode) {
+    // Match the exact event shape used by VacuumTube's working mouse wheel
+    // navigation. Leanback listens for Starboard key codes (32782/32783),
+    // not the browser's standard ArrowLeft/ArrowRight values (37/39).
+    const event = new Event(type);
+    event.keyCode = keyCode;
+    return event;
+}
 function dispatchLeanbackArrow(direction) {
-    const key = direction === 'next' ? 'ArrowRight' : 'ArrowLeft';
     const keyCode = direction === 'next' ? 32783 : 32782;
-    for (const type of ['keydown', 'keyup']) {
-        const event = new KeyboardEvent(type, { key, code: key, bubbles: true, cancelable: true });
-        try { Object.defineProperty(event, 'keyCode', { get: () => keyCode }); } catch {}
-        try { Object.defineProperty(event, 'which', { get: () => keyCode }); } catch {}
-        document.dispatchEvent(event);
-    }
+    document.dispatchEvent(createLeanbackKeyEvent('keydown', keyCode));
+    document.dispatchEvent(createLeanbackKeyEvent('keyup', keyCode));
 }
 function findScroller(row) {
     const candidates = [...row.querySelectorAll(INNER_SCROLL_SELECTOR), row];
@@ -161,3 +164,4 @@ module.exports.canScrollHorizontally = canScrollHorizontally;
 module.exports.calculateScrollStep = calculateScrollStep;
 module.exports.clampScrollPosition = clampScrollPosition;
 module.exports.dispatchLeanbackArrow = dispatchLeanbackArrow;
+module.exports.createLeanbackKeyEvent = createLeanbackKeyEvent;
