@@ -173,8 +173,8 @@ function scan(root = document) {
     for (const row of root.querySelectorAll?.(ROW_SELECTOR) ?? []) attachRow(row)
 }
 
-module.exports = () => {
-    if (!document.body) return;
+function initialize() {
+    if (!document.body || document.getElementById('vt-mouse-carousel-style')) return;
 
     const style = document.createElement('style')
     style.id = 'vt-mouse-carousel-style'
@@ -245,6 +245,11 @@ module.exports = () => {
     observer.observe(document.body, { childList: true, subtree: true })
 
     window.addEventListener('resize', () => scan(), { passive: true })
+}
+
+module.exports = () => {
+    if (document.body) initialize();
+    else document.addEventListener('DOMContentLoaded', initialize, { once: true });
 };
 
 module.exports.canScrollHorizontally = canScrollHorizontally;
