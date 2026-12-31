@@ -73,7 +73,7 @@ function updateButtons(record) {
     }
 }
 function isInteractiveTarget(target, row) {
-    return !!target?.closest?.('button, input, textarea, select, [role="button"], .vt-carousel-nav') ||
+    return !!target?.closest?.('input, textarea, select, .vt-carousel-nav') ||
         !!target?.closest?.('[data-no-shelf-drag]') ||
         !row.contains(target);
 }
