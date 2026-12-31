@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest Windows validation/build for each branch.
+concurrency:
+  group: nexotube-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   windows:
     runs-on: windows-latest
