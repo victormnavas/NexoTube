@@ -37,7 +37,6 @@ module.exports = async () => {
 
     function dispatchInput() {
         target.dispatchEvent(new Event('input', { bubbles: true }))
-        target.dispatchEvent(new Event('change', { bubbles: true }))
     }
 
     function insertText(value) {
@@ -46,6 +45,7 @@ module.exports = async () => {
 
         if (target.isContentEditable) {
             document.execCommand('insertText', false, value)
+            dispatchInput()
         } else {
             const start = target.selectionStart ?? target.value.length;
             const end = target.selectionEnd ?? start;
