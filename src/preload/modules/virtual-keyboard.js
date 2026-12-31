@@ -156,7 +156,7 @@ module.exports = async () => {
 
     const style = document.createElement('style')
     style.id = 'vt-virtual-keyboard-style'
-    style.textContent = \`
+    style.textContent = `
         #vt-virtual-keyboard-toggle {
             position: fixed;
             right: 72px;
@@ -210,7 +210,7 @@ module.exports = async () => {
         .vt-keyboard-key:hover,
         .vt-keyboard-key:focus-visible { background: #555; outline: 2px solid white; }
         .vt-keyboard-key.vt-keyboard-wide { flex: 1.7; }
-    \`
+    `
     document.head.appendChild(style)
     document.body.append(button, panel)
     render()
