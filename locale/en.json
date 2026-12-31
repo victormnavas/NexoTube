@@ -5,7 +5,7 @@
         "steam_controller_notice": "External controller isn't detected? Try the steamdeck-input-disabler plugin from Decky.",
         "encryption_error": {
             "title": "Something went wrong",
-            "text": "This video couldn't be decoded. Movies aren't supported in NexoTube due to encryption. If this happens on other videos, try logging in or switching accounts.",
+            "text": "Playback could not start. This is a generic player error: it may be caused by YouTube restrictions, the account or session, or media compatibility. It does not by itself confirm that the video is encrypted.",
             "switch_accounts": "Switch Accounts",
             "okay": "Okay"
         }
