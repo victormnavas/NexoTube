@@ -57,8 +57,9 @@ function scrollTo(element) {
 
 // Convert a pointer drag distance into the matching content scroll distance.
 function offsetFromPointer(startOffset, pointerDelta, trackHeight, thumbHeight, scrollRange) {
-    const travel = Math.max(1, trackHeight - thumbHeight)
-    return startOffset + (pointerDelta / travel) * scrollRange
+    const travel = trackHeight - thumbHeight
+    if (travel <= 0 || scrollRange <= 0) return startOffset
+    return Math.max(0, Math.min(scrollRange, startOffset + (pointerDelta / travel) * scrollRange))
 }
 
 function reset() {
