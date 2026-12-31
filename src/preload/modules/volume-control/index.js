@@ -62,6 +62,7 @@ module.exports = async () => {
     volumeBarContainer.setAttribute('aria-label', 'Volume')
     volumeBarContainer.setAttribute('aria-valuemin', '0')
     volumeBarContainer.setAttribute('aria-valuemax', '100')
+    volumeBarContainer.setAttribute('aria-valuenow', String(volume))
     volumeBarContainer.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
         draggingVolume = true;
@@ -93,6 +94,8 @@ module.exports = async () => {
 
         bar.style.width = `${userFacingVolume}%`
         text.textContent = `${userFacingVolume}%`
+        volumeBarContainer.setAttribute('aria-valuenow', String(userFacingVolume))
+        volumeBarContainer.setAttribute('aria-valuetext', `${userFacingVolume}%`)
 
         //update icon based on volume level
         if (volume === 0 || muted) {
