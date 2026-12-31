@@ -33,7 +33,15 @@ npm ci
 npm start
 ```
 
-Build commands are available for Windows, macOS and Linux in `package.json`. The Linux unpacked build is `npm run linux:build-unpacked`.
+NexoTube is currently packaged **only for Windows x64** to keep development and release builds fast. Build the installer with:
+
+```powershell
+npm ci
+npm start
+npm run windows:build
+```
+
+The installer is written to `dist/NexoTube-Setup.exe`. Portable packages and macOS/Linux builds are intentionally disabled for this project.
 
 See [MOUSE_ONLY_ROADMAP.md](MOUSE_ONLY_ROADMAP.md) for the implementation plan and remaining keyboard-free acceptance tests.
 
@@ -240,27 +248,20 @@ Your config folder is located at:
 - **Linux (Flatpak)**: `~/.var/app/rocks.shy.VacuumTube/config/VacuumTube/`
 - **Portable (Default)**: `(executable directory)\data\`
 
-## Building from Source
+## Building NexoTube for Windows
 
-You should always clone from the latest release tag, since latest commit may contain incomplete features and bugs.
+Clone this fork, install dependencies, and run the application or build its Windows x64 installer. Build artifacts are written to `dist/`.
 
-Builds will be created in the dist/ folder.
+```powershell
+git clone https://github.com/victormnavas/NexoTube
+cd NexoTube
 
-```sh
-git clone https://github.com/shy1132/VacuumTube
-cd VacuumTube
-
-# Install Dependencies
-npm i
-
-# Run without packaging
-npm run start
-
-# Run the automated tests
+npm ci
 npm test
+npm start
 
-# Or package builds for your operating system
+# Create the Windows x64 installer
 npm run windows:build
-npm run mac:build
-npm run linux:build(-unpacked,-appimage)
 ```
+
+The installer is `dist/NexoTube-Setup.exe`. NexoTube's automated checks and release packaging are configured for Windows only; macOS, Linux and portable ZIP builds are intentionally omitted.
