@@ -27,8 +27,8 @@ test('uses one Cobalt 19 identity for YouTube playback and attestation hosts', (
     }
 })
 
-test('uses the NexoTube fallback identity outside playback services', () => {
-    assert.equal(defaultUserAgent, `NexoTube/${package.version}`)
+test('uses the VacuumTube fallback identity outside playback services', () => {
+    assert.equal(defaultUserAgent, `VacuumTube/${package.version}`)
     assert.equal(isYouTubePlaybackHost('example.com'), false)
     assert.equal(userAgentForHost('example.com'), defaultUserAgent)
 })
