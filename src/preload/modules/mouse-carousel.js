@@ -115,6 +115,11 @@ function attachRow(row) {
 
     record.onScroll = () => updateButtons(record)
     scroller.addEventListener('scroll', record.onScroll, { passive: true })
+    if (typeof ResizeObserver !== 'undefined') {
+        record.resizeObserver = new ResizeObserver(() => updateButtons(record))
+        record.resizeObserver.observe(scroller)
+        record.resizeObserver.observe(row)
+    }
 
     scroller.addEventListener('pointerdown', (event) => {
         if (event.pointerType !== 'mouse' || event.button !== 0) return;
@@ -227,7 +232,8 @@ function initialize() {
 
     document.addEventListener('click', (event) => {
         if (Date.now() > suppressClickUntil) return;
-        if (!event.target.closest(ROW_SELECTOR)) return;
+        if (event.target.closest?.('.vt-carousel-nav')) return;
+        if (!event.target.closest?.(ROW_SELECTOR)) return;
         event.preventDefault()
         event.stopPropagation()
         event.stopImmediatePropagation()
@@ -237,6 +243,12 @@ function initialize() {
     scan()
     const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
+            if (mutation.target?.nodeType === Node.ELEMENT_NODE) {
+                const row = mutation.target.matches(ROW_SELECTOR)
+                    ? mutation.target
+                    : mutation.target.closest(ROW_SELECTOR)
+                if (row) attachRow(row)
+            }
             for (const node of mutation.addedNodes) {
                 if (node.nodeType === Node.ELEMENT_NODE) scan(node)
             }
