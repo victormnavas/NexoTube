@@ -142,6 +142,52 @@ module.exports = () => {
         #vt-settings-overlay-root .vt-focusable.vt-mouse-hover {
             outline-color: var(--yt-spec-text-primary, #fff) !important;
         }
+        #vt-mouse-settings-button {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 99998;
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 50%;
+            background: rgba(20, 20, 20, .82);
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            opacity: .55;
+            transition: opacity .15s ease, transform .15s ease;
+        }
+        #vt-mouse-settings-button:hover,
+        #vt-mouse-settings-button:focus-visible {
+            opacity: 1;
+            transform: scale(1.06);
+        }
     `
     document.head.appendChild(style)
+
+    // Ctrl+O remains available, but desktop users also get a visible mouse
+    // entry point for the custom NexoTube settings overlay.
+    const ensureSettingsButton = () => {
+        if (!document.body || !window.vtOpenSettingsOverlay) return false;
+        if (document.getElementById('vt-mouse-settings-button')) return true;
+
+        const button = document.createElement('button')
+        button.id = 'vt-mouse-settings-button'
+        button.type = 'button'
+        button.textContent = '⚙'
+        button.title = 'NexoTube settings'
+        button.setAttribute('aria-label', 'Open NexoTube settings')
+        button.addEventListener('click', (e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            window.vtOpenSettingsOverlay()
+        })
+        document.body.appendChild(button)
+        return true;
+    }
+
+    const settingsButtonTimer = setInterval(() => {
+        if (ensureSettingsButton()) clearInterval(settingsButtonTimer)
+    }, 250)
 }
