@@ -60,13 +60,10 @@ function initialize() {
 
     const state = { row: null, lastFocused: null, lastPointer: null, overlay, previous: null, next: null };
 
+    // Do not move DOM focus to a card or to the overlay button.
+    // The main process focuses the app window and injects the native key.
     const pressArrow = direction => {
         if (!state.row?.isConnected) return;
-        const target = state.lastFocused;
-        if (target?.isConnected && typeof target.focus === 'function') {
-            try { target.focus({ preventScroll: true }); }
-            catch (_) { target.focus(); }
-        }
         ipcRenderer.send('shelf-arrow', direction);
     };
 
