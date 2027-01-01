@@ -37,9 +37,9 @@ test('drag positions stay within the available horizontal scroll range', () => {
     assert.equal(clampScrollPosition(-20, 1000, 500), 0)
     assert.equal(clampScrollPosition(900, 1000, 500), 500)
 })
-test('preserves YouTube-selected thumbnail variants instead of forcing maxres placeholders', () => {
-    assert.equal(upgradeThumbnailUrl('https://i.ytimg.com/vi/abc123/hqdefault.jpg'), 'https://i.ytimg.com/vi/abc123/hqdefault.jpg')
-    assert.equal(upgradeThumbnailUrl('https://img.youtube.com/vi_webp/abc123/mqdefault.webp?x=1'), 'https://img.youtube.com/vi_webp/abc123/mqdefault.webp?x=1')
+test('prefers the highest thumbnail variant while the loader validates real image dimensions', () => {
+    assert.equal(upgradeThumbnailUrl('https://i.ytimg.com/vi/abc123/hqdefault.jpg'), 'https://i.ytimg.com/vi/abc123/maxresdefault.jpg')
+    assert.equal(upgradeThumbnailUrl('https://img.youtube.com/vi_webp/abc123/mqdefault.webp?x=1'), 'https://img.youtube.com/vi_webp/abc123/maxresdefault.webp?x=1')
     assert.equal(upgradeThumbnailUrl('https://i.ytimg.com/vi/abc123/maxresdefault.jpg'), 'https://i.ytimg.com/vi/abc123/maxresdefault.jpg')
 })
 test('recognizes the different Leanback shelf renderer types', () => {
