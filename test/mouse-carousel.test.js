@@ -1,12 +1,5 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
-const assert = require('node:assert/strict')
-const test = require('node:test')
-const { canScrollHorizontally, isNativeHorizontalScroller, calculateScrollStep, clampScrollPosition, createLeanbackKeyEvent, dispatchLeanbackArrow, calculateControlPositions, ROW_SELECTOR } = require('../src/preload/modules/mouse-carousel')
-const { upgradeThumbnailUrl } = require('../src/preload/modules/thumbnail-quality')
-
-const { upgradeThumbnailUrl } = require('../src/preload/modules/thumbnail-quality')
-
 test('detects horizontal overflow in video shelves', () => {
     assert.equal(canScrollHorizontally({ clientWidth: 500, scrollWidth: 900 }), true)
     assert.equal(canScrollHorizontally({ clientWidth: 500, scrollWidth: 502 }), false)
