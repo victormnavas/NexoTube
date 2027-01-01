@@ -126,6 +126,8 @@ module.exports = () => {
         mouseUsed()
 
         if (e.button !== 0) return;
+        // Shelf arrow controls must never steal YouTube's keyboard focus.
+        if (e.target?.closest?.('#vt-shelf-controller')) return;
         const target = e.target?.closest?.(focusableSelector)
         if (target && typeof target.focus === 'function') {
             target.focus({ preventScroll: true })
