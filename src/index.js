@@ -40,7 +40,6 @@ const permissions = require('./permissions.js')
 const updater = require('./updater.js')
 const userstyles = require('./userstyles.js')
 const { applyUserAgentForHost, defaultUserAgent, youtubeUserAgent } = require('./youtube-identity.js')
-const { sendShelfArrow } = require('./shelf-arrow.js')
 
 //code
 const youtubeUrl = 'https://www.youtube.com/tv'
@@ -260,16 +259,6 @@ async function main() {
         }
 
         event.returnValue = config;
-    })
-
-    // Send real, trusted arrow-key input to YouTube Leanback from the mouse shelf controls.
-    electron.ipcMain.on('shelf-arrow', (event, direction) => {
-        if (!win || event.sender !== win.webContents) return;
-        // Restore native window/webContents focus before injecting the arrow key.
-        // Do not focus a DOM card: Leanback owns keyboard navigation itself.
-        win.focus();
-        win.webContents.focus();
-        sendShelfArrow(win.webContents, direction);
     })
 
     //etc helpers
