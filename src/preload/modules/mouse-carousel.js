@@ -107,50 +107,11 @@ function getShelfCards(row) {
 }
 function scrollShelf(state, direction) {
     if (!state.row?.isConnected) return false;
-    const step = calculateScrollStep(state.row.clientWidth || innerWidth);
-    const scroller = findScroller(state.row);
-    if (scroller) {
-        const before = scroller.scrollLeft;
-        const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-        const next = clampScrollPosition(before + (direction === 'next' ? step : -step), scroller.scrollWidth, scroller.clientWidth);
-        if (Math.abs(next - before) > 1) {
-            scroller.scrollTo ? scroller.scrollTo({ left: next, behavior: 'smooth' }) : (scroller.scrollLeft = next);
-            state.scroller = scroller;
-            return true;
-        }
-    }
 
-    // Fallback for Leanback carousels driven by focus/translated tracks:
-    // move focus to the next/previous actual video card, then send a bubbling
-    // Starboard arrow from that card (not from document).
-    const cards = getShelfCards(state.row);
-    if (cards.length) {
-        let index = cards.findIndex(card => card === state.lastFocused || card.contains(state.lastFocused));
-        if (index < 0) {
-            const active = document.activeElement;
-            index = cards.findIndex(card => card === active || card.contains(active));
-        }
-        if (index < 0) {
-            const pointer = state.lastPointer;
-            if (pointer) index = cards.findIndex(card => {
-                const r = card.getBoundingClientRect();
-                return pointer.x >= r.left && pointer.x <= r.right && pointer.y >= r.top && pointer.y <= r.bottom;
-            });
-        }
-        if (index < 0) index = direction === 'next' ? 0 : cards.length - 1;
-        const targetIndex = Math.max(0, Math.min(cards.length - 1, index + (direction === 'next' ? 1 : -1)));
-        const target = cards[targetIndex];
-        const focusTarget = target.matches('a,button,[tabindex]') ? target :
-            target.querySelector('a[href],button,[tabindex],.focusable') || target;
-        if (typeof focusTarget.focus === 'function') focusTarget.focus({ preventScroll: true });
-        state.lastFocused = focusTarget;
-        try { target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: direction === 'next' ? 'end' : 'start' }); } catch {}
-        dispatchLeanbackArrow(direction, focusTarget);
-        return true;
-    }
-
-    const focusTarget = state.lastFocused?.isConnected ? state.lastFocused : state.row;
-    dispatchLeanbackArrow(direction, focusTarget);
+    // Use the exact same Leanback input route as mouse-wheel navigation:
+    // dispatch the Starboard arrow key on document, not on guessed card/scroller
+    // elements. This lets YouTube's own focus manager move the shelf.
+    dispatchLeanbackArrow(direction, document);
     return true;
 }
 function positionOverlay(state) {
