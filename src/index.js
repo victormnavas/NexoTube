@@ -40,6 +40,7 @@ const permissions = require('./permissions.js')
 const updater = require('./updater.js')
 const userstyles = require('./userstyles.js')
 const { applyUserAgentForHost, defaultUserAgent, youtubeUserAgent } = require('./youtube-identity.js')
+const { sendShelfArrow } = require('./shelf-arrow.js')
 
 //code
 const youtubeUrl = 'https://www.youtube.com/tv'
@@ -259,6 +260,24 @@ async function main() {
         }
 
         event.returnValue = config;
+    })
+
+    // Inject trusted keyboard input through Chromium; synthetic DOM events are ignored by Leanback.
+    electron.ipcMain.on('shelf-arrow', (event, direction) => {
+        if (!win || event.sender !== win.webContents) return;
+        if (direction !== 'left' && direction !== 'right') return;
+        if (win.isDestroyed() || win.webContents.isDestroyed()) return;
+
+        // A mouse click on the shelf control already targets this window. Ensure
+        // the native input reaches its focused renderer rather than the overlay.
+        if (!win.isFocused()) win.focus();
+        win.webContents.focus();
+
+        try {
+            sendShelfArrow(win.webContents, direction);
+        } catch (error) {
+            console.error('Failed to send Leanback shelf arrow', error);
+        }
     })
 
     //etc helpers
