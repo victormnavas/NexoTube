@@ -1,30 +1,44 @@
 const package = require('../package.json')
 
-// Keep the renderer, Innertube, BotGuard and googlevideo requests on the
-// same older Leanback identity. Newer Cobalt identities have been associated
-// with encrypted-stream and stricter playback-attestation experiments.
+// Use one coherent legacy Cobalt identity for YouTube and Google's related
+// sign-in, image, attestation and media hosts. Mixing a Cobalt User-Agent with
+// Chromium Client Hints (or a VacuumTube-only UA on accounts.google.com) gives
+// Google's risk checks contradictory browser identities.
 const youtubeUserAgent = `Mozilla/5.0 (PS4; Leanback Shell) Cobalt/19.lts.0-qa; compatible; VacuumTube/${package.version}`
 const defaultUserAgent = `VacuumTube/${package.version}`
 
+const googleHosts = [
+    'youtube.com',
+    'googlevideo.com',
+    'ytimg.com',
+    'ggpht.com',
+    'google.com',
+    'googleapis.com',
+    'gstatic.com',
+    'doubleclick.net',
+    'googleusercontent.com',
+    'youtube-nocookie.com',
+    'jnn-pa.googleapis.com'
+]
+
 function isYouTubePlaybackHost(hostname) {
-    return hostname === 'youtube.com'
-        || hostname.endsWith('.youtube.com')
-        || hostname === 'jnn-pa.googleapis.com'
-        || hostname === 'googlevideo.com'
-        || hostname.endsWith('.googlevideo.com');
+    return googleHosts.some(host => hostname === host || hostname.endsWith('.' + host))
 }
 
 function userAgentForHost(hostname) {
-    return isYouTubePlaybackHost(hostname) ? youtubeUserAgent : defaultUserAgent;
+    return isYouTubePlaybackHost(hostname) ? youtubeUserAgent : defaultUserAgent
 }
 
 function applyUserAgentForHost(hostname, headers) {
     for (const key of Object.keys(headers)) {
-        if (key.toLowerCase() === 'user-agent') delete headers[key];
+        const lower = key.toLowerCase()
+        if (lower === 'user-agent' || (isYouTubePlaybackHost(hostname) && lower.startsWith('sec-ch-ua'))) {
+            delete headers[key]
+        }
     }
 
-    headers['User-Agent'] = userAgentForHost(hostname);
-    return headers;
+    headers['User-Agent'] = userAgentForHost(hostname)
+    return headers
 }
 
 module.exports = {
@@ -33,4 +47,4 @@ module.exports = {
     isYouTubePlaybackHost,
     userAgentForHost,
     youtubeUserAgent
-};
+}
