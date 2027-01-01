@@ -42,28 +42,27 @@ function clampScrollPosition(scrollLeft, scrollWidth, clientWidth) {
     return Math.max(0, Math.min(max, Number(scrollLeft) || 0));
 }
 function createLeanbackKeyEvent(type, keyCode) {
-    // Match the exact event construction already used by NexoTube's working
-    // mouse-wheel navigation. Leanback reads Starboard keyCode values.
-    const event = new Event(type);
-    event.keyCode = keyCode;
+    // Bubble from the focused card: Leanback handlers often listen on the
+    // focused renderer, not on document. Keep the Starboard keyCode values.
+    const event = new Event(type, { bubbles: true, cancelable: true, composed: true });
+    Object.defineProperty(event, 'keyCode', { get: () => keyCode });
+    Object.defineProperty(event, 'which', { get: () => keyCode });
     return event;
 }
-function dispatchLeanbackArrow(direction) {
+function dispatchLeanbackArrow(direction, target = document.activeElement || document) {
     const keyCode = direction === 'next' ? KEY_RIGHT : KEY_LEFT;
-    document.dispatchEvent(createLeanbackKeyEvent('keydown', keyCode));
-    document.dispatchEvent(createLeanbackKeyEvent('keyup', keyCode));
+    const receiver = target && typeof target.dispatchEvent === 'function' ? target : document;
+    receiver.dispatchEvent(createLeanbackKeyEvent('keydown', keyCode));
+    receiver.dispatchEvent(createLeanbackKeyEvent('keyup', keyCode));
 }
 function findScroller(row) {
     if (!row) return null;
-    const candidates = [...row.querySelectorAll(SCROLLER_SELECTOR), row];
-    // Do not mistake a wide but non-scrollable wrapper for the carousel track:
-    // assigning scrollLeft to such an element changes a number but moves no UI.
-    for (const candidate of candidates) {
-        if (!canScrollHorizontally(candidate)) continue;
-        const overflowX = window.getComputedStyle(candidate).overflowX;
-        if (isNativeHorizontalScroller(candidate, overflowX)) return candidate;
-    }
-    return null;
+    // Leanback frequently uses overflow:hidden for its translated carousel.
+    // Such an element is still horizontally scrollable through scrollLeft.
+    const candidates = [...row.querySelectorAll(SCROLLER_SELECTOR), row]
+        .filter(canScrollHorizontally)
+        .sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth));
+    return candidates[0] || null;
 }
 function getShelfFromTarget(target) {
     if (!target || target.nodeType !== Node.ELEMENT_NODE) return null;
@@ -94,37 +93,64 @@ function calculateControlPositions(bounds, viewportWidth, viewportHeight) {
     };
 }
 function updateButtonState(state) {
-    // Leanback selection is focus-driven. A native scrollLeft can move a
-    // translated/overflowing track without changing the selected video, so
-    // never disable arrows or choose navigation mode from scroll metrics.
-    state.scroller = null;
+    state.scroller = findScroller(state.row);
     state.previous.disabled = false;
     state.next.disabled = false;
-    state.previous.dataset.mode = 'leanback';
-    state.next.dataset.mode = 'leanback';
+    state.previous.dataset.mode = state.scroller ? 'native' : 'leanback';
+    state.next.dataset.mode = state.scroller ? 'native' : 'leanback';
+}
+function getShelfCards(row) {
+    return [...row.querySelectorAll(CARD_SELECTOR)].filter(card => {
+        const rect = card.getBoundingClientRect();
+        return rect.width >= 80 && rect.height >= 60;
+    });
 }
 function scrollShelf(state, direction) {
     if (!state.row?.isConnected) return false;
-
-    // Restore the last card under the pointer. Leanback advances its selected
-    // item from focus + Starboard key codes; changing scrollLeft alone is not
-    // equivalent and was the reason the arrow could appear to do nothing.
-    let focusTarget = state.lastFocused;
-    if (!focusTarget?.isConnected || !state.row.contains(focusTarget)) {
-        focusTarget = state.row.querySelector(
-            '.focusable, .vt-focusable, [tabindex]:not([tabindex="-1"]), a[href], [role="button"]'
-        );
+    const step = calculateScrollStep(state.row.clientWidth || innerWidth);
+    const scroller = findScroller(state.row);
+    if (scroller) {
+        const before = scroller.scrollLeft;
+        const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+        const next = clampScrollPosition(before + (direction === 'next' ? step : -step), scroller.scrollWidth, scroller.clientWidth);
+        if (Math.abs(next - before) > 1) {
+            scroller.scrollTo ? scroller.scrollTo({ left: next, behavior: 'smooth' }) : (scroller.scrollLeft = next);
+            state.scroller = scroller;
+            return true;
+        }
     }
-    if (focusTarget && typeof focusTarget.focus === 'function') {
-        focusTarget.focus({ preventScroll: true });
+
+    // Fallback for Leanback carousels driven by focus/translated tracks:
+    // move focus to the next/previous actual video card, then send a bubbling
+    // Starboard arrow from that card (not from document).
+    const cards = getShelfCards(state.row);
+    if (cards.length) {
+        let index = cards.findIndex(card => card === state.lastFocused || card.contains(state.lastFocused));
+        if (index < 0) {
+            const active = document.activeElement;
+            index = cards.findIndex(card => card === active || card.contains(active));
+        }
+        if (index < 0) {
+            const pointer = state.lastPointer;
+            if (pointer) index = cards.findIndex(card => {
+                const r = card.getBoundingClientRect();
+                return pointer.x >= r.left && pointer.x <= r.right && pointer.y >= r.top && pointer.y <= r.bottom;
+            });
+        }
+        if (index < 0) index = direction === 'next' ? 0 : cards.length - 1;
+        const targetIndex = Math.max(0, Math.min(cards.length - 1, index + (direction === 'next' ? 1 : -1)));
+        const target = cards[targetIndex];
+        const focusTarget = target.matches('a,button,[tabindex]') ? target :
+            target.querySelector('a[href],button,[tabindex],.focusable') || target;
+        if (typeof focusTarget.focus === 'function') focusTarget.focus({ preventScroll: true });
         state.lastFocused = focusTarget;
+        try { target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: direction === 'next' ? 'end' : 'start' }); } catch {}
+        dispatchLeanbackArrow(direction, focusTarget);
+        return true;
     }
 
-    // Match the exact dispatch path used by the working mouse-wheel controls.
-    dispatchLeanbackArrow(direction);
-    requestAnimationFrame(() => {
-        if (state.row?.isConnected) updateButtonState(state);
-    });
+    const focusTarget = state.lastFocused?.isConnected ? state.lastFocused : state.row;
+    dispatchLeanbackArrow(direction, focusTarget);
     return true;
 }
 function positionOverlay(state) {
@@ -261,7 +287,7 @@ function initialize() {
                 const incremental = event.clientX - drag.lastX;
                 drag.keyRemainder += incremental;
                 while (Math.abs(drag.keyRemainder) >= KEY_DRAG_STEP) {
-                    dispatchLeanbackArrow(drag.keyRemainder < 0 ? 'next' : 'previous');
+                    dispatchLeanbackArrow(drag.keyRemainder < 0 ? 'next' : 'previous', drag.row.querySelector('a[href],button,[tabindex],.focusable') || drag.row);
                     drag.keyRemainder += drag.keyRemainder < 0 ? KEY_DRAG_STEP : -KEY_DRAG_STEP;
                 }
             }
