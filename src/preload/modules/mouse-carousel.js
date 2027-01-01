@@ -104,23 +104,12 @@ function getShelfCards(row) {
         return rect.width >= 80 && rect.height >= 60;
     });
 }
-function dispatchShelfWheel(direction, target = document, WheelEventConstructor = globalThis.WheelEvent) {
-    const receiver = target && typeof target.dispatchEvent === 'function' ? target : document;
-    // Re-enter VacuumTube's existing wheel handler instead of duplicating its
-    // private Leanback key simulation. That handler translates deltaX into the
-    // exact Starboard LEFT/RIGHT key events already known to work.
-    const deltaX = direction === 'next' ? 1 : -1;
-    return receiver.dispatchEvent(new WheelEventConstructor('wheel', {
-        deltaX,
-        bubbles: true,
-        cancelable: true
-    }));
-}
 function scrollShelf(state, direction) {
     if (!state.row?.isConnected) return false;
-    const button = direction === 'next' ? state.next : state.previous;
-    dispatchShelfWheel(direction, button || document);
-    return true;
+    // Buttons call the exact same LEFT/RIGHT key action used by mouse.js.
+    // No wheel event, native scrolling, or scrollLeft fallback is used here.
+    if (typeof window.vtPressLeanbackArrow !== 'function') return false;
+    return window.vtPressLeanbackArrow(direction);
 }
 function positionOverlay(state) {
     if (!state.row?.isConnected) {
@@ -338,5 +327,4 @@ module.exports.createLeanbackKeyEvent = createLeanbackKeyEvent;
 module.exports.getVisibleCardBounds = getVisibleCardBounds;
 module.exports.calculateControlPositions = calculateControlPositions;
 module.exports.dispatchLeanbackArrow = dispatchLeanbackArrow;
-module.exports.dispatchShelfWheel = dispatchShelfWheel;
 module.exports.ROW_SELECTOR = ROW_SELECTOR;
