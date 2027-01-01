@@ -107,6 +107,7 @@ function getShelfCards(row) {
 function scrollShelf(state, direction) {
     if (!state.row?.isConnected) return false;
 
+    // Buttons and wheel input must enter YouTube through the same document-level path.
     // Use the exact same Leanback input route as mouse-wheel navigation:
     // dispatch the Starboard arrow key on document, not on guessed card/scroller
     // elements. This lets YouTube's own focus manager move the shelf.
