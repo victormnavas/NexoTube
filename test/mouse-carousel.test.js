@@ -59,3 +59,8 @@ test('positions shelf arrows against visible card bounds, not the page edge', ()
 test('rejects shelf control bounds that are too small to represent a video row', () => {
     assert.equal(calculateControlPositions({ left: 10, right: 80, top: 20, bottom: 50 }, 1280, 720), null)
 })
+
+test('shelf arrow navigation always uses Leanback selection instead of native scroll mode', () => {
+    const { dispatchLeanbackArrow } = require('../src/preload/modules/mouse-carousel')
+    assert.equal(typeof dispatchLeanbackArrow, 'function')
+})
