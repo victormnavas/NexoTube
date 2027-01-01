@@ -42,11 +42,10 @@ function clampScrollPosition(scrollLeft, scrollWidth, clientWidth) {
     return Math.max(0, Math.min(max, Number(scrollLeft) || 0));
 }
 function createLeanbackKeyEvent(type, keyCode) {
-    // Bubble from the focused card: Leanback handlers often listen on the
-    // focused renderer, not on document. Keep the Starboard keyCode values.
-    const event = new Event(type, { bubbles: true, cancelable: true, composed: true });
-    Object.defineProperty(event, 'keyCode', { get: () => keyCode });
-    Object.defineProperty(event, 'which', { get: () => keyCode });
+    // Match mouse.js exactly: YouTube Leanback receives Starboard key codes
+    // from plain Event objects dispatched on document.
+    const event = new Event(type);
+    event.keyCode = keyCode;
     return event;
 }
 function dispatchLeanbackArrow(direction, target = document.activeElement || document) {
