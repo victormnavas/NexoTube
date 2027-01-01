@@ -58,8 +58,6 @@ module.exports = () => {
         let keyCode;
         if (e.deltaY) {
             keyCode = e.deltaY < 0 ? UP : DOWN;
-        } else if (e.deltaX) {
-            keyCode = e.deltaX < 0 ? LEFT : RIGHT; //leanback doesn't do horizontal scrolling at all by default, we do
         } else {
             return;
         }
