@@ -1,4 +1,5 @@
-// Two shelf controls that send only native LEFT and RIGHT keyboard input.
+// Two shelf controls that send native LEFT and RIGHT keyboard input.
+const { ipcRenderer } = require('electron');
 const ROW_SELECTOR = [
     'ytlr-horizontal-list-renderer',
     'ytlr-horizontal-card-list-renderer',
@@ -58,12 +59,15 @@ function initialize() {
 
     const state = { row: null, lastFocused: null, lastPointer: null, overlay, previous: null, next: null };
 
-    // Do not move DOM focus to a card or to the overlay button.
-    // The main process focuses the app window and injects the native key.
+    // Focus the card under the pointer, then ask Electron to inject a trusted key.
     const pressArrow = direction => {
         if (!state.row?.isConnected) return false;
-        if (typeof window.vtPressLeanbackArrow !== 'function') return false;
-        return window.vtPressLeanbackArrow(direction);
+        const target = state.lastFocused;
+        if (target?.isConnected && typeof target.focus === 'function') {
+            target.focus({ preventScroll: true });
+        }
+        ipcRenderer.send('shelf-arrow', direction);
+        return true;
     };
 
     const makeButton = (direction, label, glyph) => {
