@@ -265,7 +265,11 @@ async function main() {
     // Send real, trusted arrow-key input to YouTube Leanback from the mouse shelf controls.
     electron.ipcMain.on('shelf-arrow', (event, direction) => {
         if (!win || event.sender !== win.webContents) return;
-        sendShelfArrow(event.sender, direction);
+        // Restore native window/webContents focus before injecting the arrow key.
+        // Do not focus a DOM card: Leanback owns keyboard navigation itself.
+        win.focus();
+        win.webContents.focus();
+        sendShelfArrow(win.webContents, direction);
     })
 
     //etc helpers
