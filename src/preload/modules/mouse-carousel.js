@@ -173,23 +173,33 @@ function initialize() {
         button.title = label;
         button.setAttribute('aria-label', label);
         button.addEventListener('pointerdown', event => {
+            if (event.button !== 0) return;
+            // Activate from pointerdown itself. Relying on click after cancelling
+            // pointerdown is inconsistent in Chromium/Electron and can swallow
+            // the only event that used to invoke shelf navigation.
             event.preventDefault();
             event.stopPropagation();
-            const focused = state.lastFocused;
-            if (focused?.isConnected && typeof focused.focus === 'function') {
-                focused.focus({ preventScroll: true });
-            }
+            state.ignoreNextButtonClick = true;
+            if (state.row?.isConnected) scrollShelf(state, direction);
         });
         button.addEventListener('click', event => {
             event.preventDefault();
             event.stopPropagation();
-            if (state.row?.isConnected) scrollShelf(state, direction);
+            // Pointer activation already ran on pointerdown. Keep click only
+            // for keyboard/accessibility activation (detail === 0).
+            if (state.ignoreNextButtonClick) {
+                state.ignoreNextButtonClick = false;
+                return;
+            }
+            if (event.detail === 0 && state.row?.isConnected) {
+                scrollShelf(state, direction);
+            }
         });
         overlay.appendChild(button);
         return button;
     };
     const state = {
-        row: null, scroller: null, lastFocused: null, drag: null,
+        row: null, scroller: null, lastFocused: null, drag: null, ignoreNextButtonClick: false,
         lastPointer: null, suppressClickUntil: 0, overlay,
         previous: null, next: null
     };
