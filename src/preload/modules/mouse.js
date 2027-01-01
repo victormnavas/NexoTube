@@ -2,32 +2,6 @@
 
 const shortcuts = require('../util/shortcuts')
 
-function dispatchLeanbackArrow(direction, targetDocument) {
-    const key = direction === 'right' ? 'ArrowRight' : direction === 'left' ? 'ArrowLeft' : null;
-    if (!key || !targetDocument?.dispatchEvent) return false;
-
-    const KeyboardEventCtor = targetDocument.defaultView?.KeyboardEvent || globalThis.KeyboardEvent;
-    if (typeof KeyboardEventCtor !== 'function') return false;
-
-    // A keyboard event normally targets the focused element and bubbles to document.
-    const target = targetDocument.activeElement || targetDocument;
-    if (typeof target.dispatchEvent !== 'function') return false;
-
-    const keyCode = direction === 'right' ? 39 : 37;
-    const init = {
-        key,
-        code: key,
-        keyCode,
-        which: keyCode,
-        bubbles: true,
-        cancelable: true,
-        composed: true
-    };
-    target.dispatchEvent(new KeyboardEventCtor('keydown', init));
-    target.dispatchEvent(new KeyboardEventCtor('keyup', init));
-    return true;
-}
-
 module.exports = () => {
     const BACK = 32769;
     const UP = 32780;
@@ -69,17 +43,6 @@ module.exports = () => {
         simulateKeyDown(keyCode)
         simulateKeyUp(keyCode)
     }
-
-    // Shared Leanback LEFT/RIGHT action used by the two shelf buttons.
-    // Keep it on document, matching the app's established Starboard input path.
-    window.vtPressLeanbackArrow = (direction) => {
-        if (shortcuts.isSettingsOpen()) return false;
-        return dispatchLeanbackArrow(
-            direction === 'right' || direction === 'next' ? 'right' :
-                direction === 'left' || direction === 'previous' ? 'left' : null,
-            document
-        );
-    };
 
     let wheelThrottled = false;
 
@@ -233,4 +196,3 @@ module.exports = () => {
         if (ensureSettingsButton()) clearInterval(settingsButtonTimer)
     }, 250)
 }
-module.exports.dispatchLeanbackArrow = dispatchLeanbackArrow;
