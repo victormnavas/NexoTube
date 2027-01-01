@@ -3,14 +3,28 @@
 const shortcuts = require('../util/shortcuts')
 
 function dispatchLeanbackArrow(direction, targetDocument) {
-    const keyCode = direction === 'right' ? 32783 : direction === 'left' ? 32782 : null;
-    if (keyCode === null || !targetDocument?.dispatchEvent) return false;
-    const down = new Event('keydown');
-    down.keyCode = keyCode;
-    const up = new Event('keyup');
-    up.keyCode = keyCode;
-    targetDocument.dispatchEvent(down);
-    targetDocument.dispatchEvent(up);
+    const key = direction === 'right' ? 'ArrowRight' : direction === 'left' ? 'ArrowLeft' : null;
+    if (!key || !targetDocument?.dispatchEvent) return false;
+
+    const KeyboardEventCtor = targetDocument.defaultView?.KeyboardEvent || globalThis.KeyboardEvent;
+    if (typeof KeyboardEventCtor !== 'function') return false;
+
+    // A keyboard event normally targets the focused element and bubbles to document.
+    const target = targetDocument.activeElement || targetDocument;
+    if (typeof target.dispatchEvent !== 'function') return false;
+
+    const keyCode = direction === 'right' ? 39 : 37;
+    const init = {
+        key,
+        code: key,
+        keyCode,
+        which: keyCode,
+        bubbles: true,
+        cancelable: true,
+        composed: true
+    };
+    target.dispatchEvent(new KeyboardEventCtor('keydown', init));
+    target.dispatchEvent(new KeyboardEventCtor('keyup', init));
     return true;
 }
 
