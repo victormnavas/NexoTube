@@ -34,6 +34,8 @@ jobs:
           node -e 'const report=require("./npm-audit.json"); const packages=Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({name, severity:item.severity, direct:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via:item.via.map(entry => typeof entry === "string" ? entry : {title:entry.title, url:entry.url, range:entry.range})})); console.log(JSON.stringify({counts:report.metadata?.vulnerabilities, packages}, null, 2))'
       - name: Run unit tests
         run: npm test
+      - name: Verify trusted keyboard input in Electron
+        run: npm run test:electron-input
       - name: Validate locale JSON files
         shell: pwsh
         run: |
