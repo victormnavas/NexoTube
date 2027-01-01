@@ -2,12 +2,22 @@
 
 const shortcuts = require('../util/shortcuts')
 
+function dispatchLeanbackArrow(direction, targetDocument) {
+    const keyCode = direction === 'right' ? 32783 : direction === 'left' ? 32782 : null;
+    if (keyCode === null || !targetDocument?.dispatchEvent) return false;
+    const down = new Event('keydown');
+    down.keyCode = keyCode;
+    const up = new Event('keyup');
+    up.keyCode = keyCode;
+    targetDocument.dispatchEvent(down);
+    targetDocument.dispatchEvent(up);
+    return true;
+}
+
 module.exports = () => {
     const BACK = 32769;
     const UP = 32780;
     const DOWN = 32781;
-    const LEFT = 32782;
-    const RIGHT = 32783;
 
     const wheelThrottle = 100;
 
@@ -47,14 +57,14 @@ module.exports = () => {
     }
 
     // Shared Leanback LEFT/RIGHT action used by the two shelf buttons.
-    // This is the same Starboard key path the app previously used for horizontal navigation.
+    // Keep it on document, matching the app's established Starboard input path.
     window.vtPressLeanbackArrow = (direction) => {
         if (shortcuts.isSettingsOpen()) return false;
-        const keyCode = direction === 'right' || direction === 'next' ? RIGHT :
-            direction === 'left' || direction === 'previous' ? LEFT : null;
-        if (keyCode === null) return false;
-        pressKey(keyCode);
-        return true;
+        return dispatchLeanbackArrow(
+            direction === 'right' || direction === 'next' ? 'right' :
+                direction === 'left' || direction === 'previous' ? 'left' : null,
+            document
+        );
     };
 
     let wheelThrottled = false;
@@ -209,3 +219,4 @@ module.exports = () => {
         if (ensureSettingsButton()) clearInterval(settingsButtonTimer)
     }, 250)
 }
+module.exports.dispatchLeanbackArrow = dispatchLeanbackArrow;
