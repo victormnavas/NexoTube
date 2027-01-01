@@ -46,17 +46,6 @@ module.exports = () => {
         simulateKeyUp(keyCode)
     }
 
-    // Shared entry point: shelf buttons and wheel input invoke the same
-    // Starboard arrow-key action, dispatched on document exactly as VacuumTube.
-    window.vtPressLeanbackArrow = (direction) => {
-        if (shortcuts.isSettingsOpen()) return false;
-        const keyCode = direction === 'next' || direction === 'right' ? RIGHT :
-            direction === 'previous' || direction === 'left' ? LEFT : null;
-        if (keyCode === null) return false;
-        pressKey(keyCode);
-        return true;
-    }
-
     let wheelThrottled = false;
 
     //same as leanback's wheel handling, but better and less buggy for us
@@ -75,11 +64,7 @@ module.exports = () => {
             return;
         }
 
-        if (keyCode === LEFT || keyCode === RIGHT) {
-            window.vtPressLeanbackArrow(keyCode === RIGHT ? 'right' : 'left');
-        } else {
-            pressKey(keyCode);
-        }
+        pressKey(keyCode)
 
         wheelThrottled = true;
         setTimeout(() => wheelThrottled = false, wheelThrottle)
@@ -146,10 +131,6 @@ module.exports = () => {
 
         if (e.button !== 0) return;
         const target = e.target?.closest?.(focusableSelector)
-        // Shelf arrows must not steal Leanback focus from the currently selected
-        // video. The arrow button dispatches the same document-level key event
-        // as wheel navigation; focusing it first would redirect that input.
-        if (target?.closest?.('#vt-shelf-controller')) return;
         if (target && typeof target.focus === 'function') {
             target.focus({ preventScroll: true })
         }
