@@ -1,6 +1,10 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
-const { canScrollHorizontally, isNativeHorizontalScroller, calculateScrollStep, clampScrollPosition, createLeanbackKeyEvent, calculateControlPositions, ROW_SELECTOR } = require('../src/preload/modules/mouse-carousel')
+const assert = require('node:assert/strict')
+const test = require('node:test')
+const { canScrollHorizontally, isNativeHorizontalScroller, calculateScrollStep, clampScrollPosition, createLeanbackKeyEvent, dispatchLeanbackArrow, calculateControlPositions, ROW_SELECTOR } = require('../src/preload/modules/mouse-carousel')
+const { upgradeThumbnailUrl } = require('../src/preload/modules/thumbnail-quality')
+
 const { upgradeThumbnailUrl } = require('../src/preload/modules/thumbnail-quality')
 
 test('detects horizontal overflow in video shelves', () => {
@@ -60,7 +64,20 @@ test('rejects shelf control bounds that are too small to represent a video row',
     assert.equal(calculateControlPositions({ left: 10, right: 80, top: 20, bottom: 50 }, 1280, 720), null)
 })
 
-test('shelf arrow navigation always uses Leanback selection instead of native scroll mode', () => {
-    const { dispatchLeanbackArrow } = require('../src/preload/modules/mouse-carousel')
-    assert.equal(typeof dispatchLeanbackArrow, 'function')
+
+test('dispatches both keydown and keyup to Leanback for next and previous', () => {
+    const originalDocument = global.document
+    const received = []
+    global.document = { dispatchEvent: event => { received.push([event.type, event.keyCode]); return true } }
+    try {
+        dispatchLeanbackArrow('next')
+        dispatchLeanbackArrow('previous')
+        assert.deepEqual(received, [
+            ['keydown', 32783], ['keyup', 32783],
+            ['keydown', 32782], ['keyup', 32782]
+        ])
+    } finally {
+        if (originalDocument === undefined) delete global.document
+        else global.document = originalDocument
+    }
 })
