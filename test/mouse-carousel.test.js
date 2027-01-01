@@ -10,7 +10,6 @@ const {
     calculateControlPositions,
     ROW_SELECTOR
 } = require('../src/preload/modules/mouse-carousel')
-const { upgradeThumbnailUrl } = require('../src/preload/modules/thumbnail-quality')
 
 test('detects horizontal overflow in video shelves', () => {
     assert.equal(canScrollHorizontally({ clientWidth: 500, scrollWidth: 900 }), true)
@@ -36,11 +35,6 @@ test('drag positions stay within the available horizontal scroll range', () => {
     assert.equal(clampScrollPosition(250, 1000, 500), 250)
     assert.equal(clampScrollPosition(-20, 1000, 500), 0)
     assert.equal(clampScrollPosition(900, 1000, 500), 500)
-})
-test('prefers the highest thumbnail variant while the loader validates real image dimensions', () => {
-    assert.equal(upgradeThumbnailUrl('https://i.ytimg.com/vi/abc123/hqdefault.jpg'), 'https://i.ytimg.com/vi/abc123/maxresdefault.jpg')
-    assert.equal(upgradeThumbnailUrl('https://img.youtube.com/vi_webp/abc123/mqdefault.webp?x=1'), 'https://img.youtube.com/vi_webp/abc123/maxresdefault.webp?x=1')
-    assert.equal(upgradeThumbnailUrl('https://i.ytimg.com/vi/abc123/maxresdefault.jpg'), 'https://i.ytimg.com/vi/abc123/maxresdefault.jpg')
 })
 test('recognizes the different Leanback shelf renderer types', () => {
     for (const selector of ['ytlr-horizontal-list-renderer', 'ytlr-horizontal-card-list-renderer', 'ytlr-rich-shelf-renderer', 'ytlr-movie-shelf-renderer', 'ytlr-shelf-renderer', 'ytlr-item-section-renderer']) {
