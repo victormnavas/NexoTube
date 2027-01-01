@@ -46,6 +46,17 @@ module.exports = () => {
         simulateKeyUp(keyCode)
     }
 
+    // Shared entry point: shelf buttons and wheel input invoke the same
+    // Starboard arrow-key action, dispatched on document exactly as VacuumTube.
+    window.vtPressLeanbackArrow = (direction) => {
+        if (shortcuts.isSettingsOpen()) return false;
+        const keyCode = direction === 'next' || direction === 'right' ? RIGHT :
+            direction === 'previous' || direction === 'left' ? LEFT : null;
+        if (keyCode === null) return false;
+        pressKey(keyCode);
+        return true;
+    }
+
     let wheelThrottled = false;
 
     //same as leanback's wheel handling, but better and less buggy for us
@@ -64,7 +75,11 @@ module.exports = () => {
             return;
         }
 
-        pressKey(keyCode)
+        if (keyCode === LEFT || keyCode === RIGHT) {
+            window.vtPressLeanbackArrow(keyCode === RIGHT ? 'right' : 'left');
+        } else {
+            pressKey(keyCode);
+        }
 
         wheelThrottled = true;
         setTimeout(() => wheelThrottled = false, wheelThrottle)
