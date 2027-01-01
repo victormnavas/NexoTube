@@ -57,6 +57,14 @@ test('edge buttons emit VacuumTube Leanback key codes, not browser arrow codes',
     assert.equal(previousUp.keyCode, 32782)
 })
 
+test('Leanback shelf events use the same plain Event shape as mouse wheel navigation', () => {
+    const event = createLeanbackKeyEvent('keydown', 32783)
+    assert.equal(event instanceof Event, true)
+    assert.equal(event.bubbles, false)
+    assert.equal(event.cancelable, false)
+    assert.equal(event.keyCode, 32783)
+})
+
 
 test('positions shelf arrows against visible card bounds, not the page edge', () => {
     const positions = calculateControlPositions({ left: 142, right: 1180, top: 260, bottom: 520 }, 1280, 720)
