@@ -107,8 +107,20 @@ function getShelfCards(row) {
 }
 function scrollShelf(state, direction) {
     if (!state.row?.isConnected) return false;
-    // Ask Electron to inject a real LEFT/RIGHT key event. Synthetic DOM events
-    // are not trusted keyboard input and Leanback may ignore them.
+
+    // A mouse hover does not move Leanback's keyboard focus. Restore focus to
+    // the card under the pointer before sending the real arrow-key input,
+    // otherwise the key can act on a different shelf or on the page chrome.
+    const target = state.lastFocused;
+    if (target?.isConnected && typeof target.focus === 'function') {
+        try {
+            target.focus({ preventScroll: true });
+        } catch (_) {
+            target.focus();
+        }
+    }
+
+    // Electron injects a real LEFT/RIGHT keyDown + keyUp into this WebContents.
     ipcRenderer.send('shelf-arrow', direction === 'next' ? 'right' : 'left');
     return true;
 }
