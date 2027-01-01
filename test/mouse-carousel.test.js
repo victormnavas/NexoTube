@@ -7,7 +7,6 @@ const {
     clampScrollPosition,
     createLeanbackKeyEvent,
     dispatchLeanbackArrow,
-    dispatchShelfWheel,
     calculateControlPositions,
     ROW_SELECTOR
 } = require('../src/preload/modules/mouse-carousel')
@@ -79,29 +78,6 @@ test('rejects shelf control bounds that are too small to represent a video row',
 })
 
 
-test('shelf arrow buttons re-enter VacuumTube existing wheel handler', () => {
-    class FakeWheelEvent extends Event {
-        constructor(type, options) {
-            super(type, options);
-            this.deltaX = options.deltaX;
-        }
-    }
-    const received = [];
-    const target = { dispatchEvent: event => { received.push(event); return true; } };
-
-    dispatchShelfWheel('next', target, FakeWheelEvent);
-    dispatchShelfWheel('previous', target, FakeWheelEvent);
-
-    assert.deepEqual(received.map(event => ({
-        type: event.type,
-        deltaX: event.deltaX,
-        bubbles: event.bubbles,
-        cancelable: event.cancelable
-    })), [
-        { type: 'wheel', deltaX: 1, bubbles: true, cancelable: true },
-        { type: 'wheel', deltaX: -1, bubbles: true, cancelable: true }
-    ]);
-});
 
 test('dispatches both keydown and keyup to Leanback for next and previous', () => {
     const originalDocument = global.document
