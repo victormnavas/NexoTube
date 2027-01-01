@@ -6,8 +6,6 @@ module.exports = () => {
     const BACK = 32769;
     const UP = 32780;
     const DOWN = 32781;
-    const LEFT = 32782;
-    const RIGHT = 32783;
 
     const wheelThrottle = 100;
 
