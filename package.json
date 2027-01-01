@@ -1,6 +1,6 @@
 {
     "name": "nexotube",
-    "version": "2.1.5",
+    "version": "2.1.6",
     "description": "Mouse-first YouTube Leanback desktop application",
     "main": "src/index.js",
     "scripts": {
