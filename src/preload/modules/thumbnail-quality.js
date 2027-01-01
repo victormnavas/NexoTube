@@ -53,12 +53,22 @@ function upgradeImage(image) {
     image.dataset.vtThumbUpgrade = 'checking'
     const originalSrcset = image.getAttribute('srcset')
     let index = 0
+    let validateResolution
 
+    const cleanup = () => {
+        image.removeEventListener('error', tryNext)
+        if (validateResolution) image.removeEventListener('load', validateResolution)
+    }
+    const finish = () => {
+        cleanup()
+        image.dataset.vtThumbUpgrade = 'done'
+        if (originalSrcset) image.setAttribute('srcset', originalSrcset)
+    }
     const tryNext = () => {
         index++
         if (index >= candidates.length) {
+            cleanup()
             image.dataset.vtThumbUpgrade = 'done'
-            image.removeAttribute('srcset')
             image.src = original
             if (originalSrcset) image.setAttribute('srcset', originalSrcset)
             return
@@ -67,17 +77,17 @@ function upgradeImage(image) {
     }
 
     image.removeAttribute('srcset')
-    image.addEventListener('error', tryNext)
-    image.addEventListener('load', function validateResolution() {
+    validateResolution = () => {
         if (image.naturalWidth >= MIN_WIDTH && image.naturalHeight >= MIN_HEIGHT) {
-            image.removeEventListener('error', tryNext)
-            image.removeEventListener('load', validateResolution)
-            image.dataset.vtThumbUpgrade = 'done'
+            finish()
             return
         }
         image.removeEventListener('load', validateResolution)
+        validateResolution = null
         tryNext()
-    })
+    }
+    image.addEventListener('error', tryNext)
+    image.addEventListener('load', validateResolution)
     image.src = candidates[index]
 }
 
