@@ -1,4 +1,5 @@
 // Persistent mouse-first shelf navigation for YouTube Leanback.
+const { ipcRenderer } = require('electron');
 // A single overlay lives under document.body, never inside YouTube's virtualized
 // shelf DOM. The active shelf is selected from pointer position and re-evaluated
 // after YouTube rerenders. Native horizontal scrolling is preferred; Leanback
@@ -106,10 +107,10 @@ function getShelfCards(row) {
 }
 function scrollShelf(state, direction) {
     if (!state.row?.isConnected) return false;
-    // Buttons call the exact same LEFT/RIGHT key action used by mouse.js.
-    // No wheel event, native scrolling, or scrollLeft fallback is used here.
-    if (typeof window.vtPressLeanbackArrow !== 'function') return false;
-    return window.vtPressLeanbackArrow(direction);
+    // Ask Electron to inject a real LEFT/RIGHT key event. Synthetic DOM events
+    // are not trusted keyboard input and Leanback may ignore them.
+    ipcRenderer.send('shelf-arrow', direction === 'next' ? 'right' : 'left');
+    return true;
 }
 function positionOverlay(state) {
     if (!state.row?.isConnected) {
@@ -158,23 +159,16 @@ function initialize() {
         button.setAttribute('aria-label', label);
         button.addEventListener('pointerdown', event => {
             if (event.button !== 0) return;
-            // Activate from pointerdown itself. Relying on click after cancelling
-            // pointerdown is inconsistent in Chromium/Electron and can swallow
-            // the only event that used to invoke shelf navigation.
+            // Keep Leanback's current video focus; the main process sends the
+            // actual arrow-key input after this pointer event.
             event.preventDefault();
             event.stopPropagation();
-            state.ignoreNextButtonClick = true;
             if (state.row?.isConnected) scrollShelf(state, direction);
         });
         button.addEventListener('click', event => {
             event.preventDefault();
             event.stopPropagation();
-            // Pointer activation already ran on pointerdown. Keep click only
-            // for keyboard/accessibility activation (detail === 0).
-            if (state.ignoreNextButtonClick) {
-                state.ignoreNextButtonClick = false;
-                return;
-            }
+            // Keyboard/accessibility activation has no pointerdown.
             if (event.detail === 0 && state.row?.isConnected) {
                 scrollShelf(state, direction);
             }
@@ -183,7 +177,7 @@ function initialize() {
         return button;
     };
     const state = {
-        row: null, scroller: null, lastFocused: null, drag: null, ignoreNextButtonClick: false,
+        row: null, scroller: null, lastFocused: null, drag: null,
         lastPointer: null, suppressClickUntil: 0, overlay,
         previous: null, next: null
     };
