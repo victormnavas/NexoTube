@@ -131,6 +131,10 @@ module.exports = () => {
 
         if (e.button !== 0) return;
         const target = e.target?.closest?.(focusableSelector)
+        // Shelf arrows must not steal Leanback focus from the currently selected
+        // video. The arrow button dispatches the same document-level key event
+        // as wheel navigation; focusing it first would redirect that input.
+        if (target?.closest?.('#vt-shelf-controller')) return;
         if (target && typeof target.focus === 'function') {
             target.focus({ preventScroll: true })
         }
