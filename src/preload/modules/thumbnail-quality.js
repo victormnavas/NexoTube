@@ -62,7 +62,6 @@ function upgradeImage(image) {
     const finish = () => {
         cleanup()
         image.dataset.vtThumbUpgrade = 'done'
-        if (originalSrcset) image.setAttribute('srcset', originalSrcset)
     }
     const tryNext = () => {
         index++
