@@ -104,14 +104,22 @@ function getShelfCards(row) {
         return rect.width >= 80 && rect.height >= 60;
     });
 }
+function dispatchShelfWheel(direction, target = document, WheelEventConstructor = globalThis.WheelEvent) {
+    const receiver = target && typeof target.dispatchEvent === 'function' ? target : document;
+    // Re-enter VacuumTube's existing wheel handler instead of duplicating its
+    // private Leanback key simulation. That handler translates deltaX into the
+    // exact Starboard LEFT/RIGHT key events already known to work.
+    const deltaX = direction === 'next' ? 1 : -1;
+    return receiver.dispatchEvent(new WheelEventConstructor('wheel', {
+        deltaX,
+        bubbles: true,
+        cancelable: true
+    }));
+}
 function scrollShelf(state, direction) {
     if (!state.row?.isConnected) return false;
-
-    // Buttons and wheel input must enter YouTube through the same document-level path.
-    // Use the exact same Leanback input route as mouse-wheel navigation:
-    // dispatch the Starboard arrow key on document, not on guessed card/scroller
-    // elements. This lets YouTube's own focus manager move the shelf.
-    dispatchLeanbackArrow(direction, document);
+    const button = direction === 'next' ? state.next : state.previous;
+    dispatchShelfWheel(direction, button || document);
     return true;
 }
 function positionOverlay(state) {
@@ -330,4 +338,5 @@ module.exports.createLeanbackKeyEvent = createLeanbackKeyEvent;
 module.exports.getVisibleCardBounds = getVisibleCardBounds;
 module.exports.calculateControlPositions = calculateControlPositions;
 module.exports.dispatchLeanbackArrow = dispatchLeanbackArrow;
+module.exports.dispatchShelfWheel = dispatchShelfWheel;
 module.exports.ROW_SELECTOR = ROW_SELECTOR;
