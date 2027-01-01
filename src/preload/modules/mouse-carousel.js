@@ -94,39 +94,38 @@ function calculateControlPositions(bounds, viewportWidth, viewportHeight) {
     };
 }
 function updateButtonState(state) {
-    const row = state.row;
-    const scroller = findScroller(row);
-    state.scroller = scroller;
-    const scrollable = canScrollHorizontally(scroller);
-    state.previous.disabled = scrollable && scroller.scrollLeft <= 2;
-    state.next.disabled = scrollable &&
-        scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth - 2;
-    state.previous.dataset.mode = scrollable ? 'scroll' : 'leanback';
-    state.next.dataset.mode = scrollable ? 'scroll' : 'leanback';
+    // Leanback selection is focus-driven. A native scrollLeft can move a
+    // translated/overflowing track without changing the selected video, so
+    // never disable arrows or choose navigation mode from scroll metrics.
+    state.scroller = null;
+    state.previous.disabled = false;
+    state.next.disabled = false;
+    state.previous.dataset.mode = 'leanback';
+    state.next.dataset.mode = 'leanback';
 }
 function scrollShelf(state, direction) {
-    if (!state.row?.isConnected) return;
-    const scroller = findScroller(state.row);
-    state.scroller = scroller;
-    if (scroller && isNativeHorizontalScroller(scroller, window.getComputedStyle(scroller).overflowX)) {
-        const step = calculateScrollStep(scroller.clientWidth);
-        const before = scroller.scrollLeft;
-        const requested = before + (direction === 'next' ? step : -step);
-        scroller.scrollLeft = clampScrollPosition(requested, scroller.scrollWidth, scroller.clientWidth);
-        // If the browser refuses to move this track, use Leanback's own
-        // navigation action instead of silently consuming the click.
-        if (Math.abs(scroller.scrollLeft - before) < 1) {
-            dispatchLeanbackArrow(direction);
-        }
-        requestAnimationFrame(() => updateButtonState(state));
-    } else {
-        // Restore focus to the card under the pointer before sending the same
-        // Starboard key event used by the already-working wheel navigation.
-        if (state.lastFocused?.isConnected) {
-            state.lastFocused.focus({ preventScroll: true });
-        }
-        dispatchLeanbackArrow(direction);
+    if (!state.row?.isConnected) return false;
+
+    // Restore the last card under the pointer. Leanback advances its selected
+    // item from focus + Starboard key codes; changing scrollLeft alone is not
+    // equivalent and was the reason the arrow could appear to do nothing.
+    let focusTarget = state.lastFocused;
+    if (!focusTarget?.isConnected || !state.row.contains(focusTarget)) {
+        focusTarget = state.row.querySelector(
+            '.focusable, .vt-focusable, [tabindex]:not([tabindex="-1"]), a[href], [role="button"]'
+        );
     }
+    if (focusTarget && typeof focusTarget.focus === 'function') {
+        focusTarget.focus({ preventScroll: true });
+        state.lastFocused = focusTarget;
+    }
+
+    // Match the exact dispatch path used by the working mouse-wheel controls.
+    dispatchLeanbackArrow(direction);
+    requestAnimationFrame(() => {
+        if (state.row?.isConnected) updateButtonState(state);
+    });
+    return true;
 }
 function positionOverlay(state) {
     if (!state.row?.isConnected) {
@@ -223,7 +222,8 @@ function initialize() {
         const row = getShelfFromTarget(target);
         if (row) {
             activate(row);
-            const focusable = target.closest?.('a[href],button,[role="button"],[tabindex]:not([tabindex="-1"])');
+            const focusable = target.closest?.('a[href],button,[role="button"],[tabindex]:not([tabindex="-1"]),.focusable,.vt-focusable') ||
+                target.closest?.('ytlr-video-renderer,ytlr-compact-video-renderer,ytlr-movie-renderer,ytlr-rich-item-renderer,ytlr-playlist-video-renderer');
             if (focusable && state.row.contains(focusable)) state.lastFocused = focusable;
         } else {
             state.row = null;
@@ -332,4 +332,5 @@ module.exports.clampScrollPosition = clampScrollPosition;
 module.exports.createLeanbackKeyEvent = createLeanbackKeyEvent;
 module.exports.getVisibleCardBounds = getVisibleCardBounds;
 module.exports.calculateControlPositions = calculateControlPositions;
+module.exports.dispatchLeanbackArrow = dispatchLeanbackArrow;
 module.exports.ROW_SELECTOR = ROW_SELECTOR;
