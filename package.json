@@ -7,7 +7,8 @@
         "start": "electron .",
         "test": "node --test",
         "windows:build": "electron-builder --win nsis --x64 --publish never",
-        "windows:build-unpacked": "electron-builder --win --dir --x64 --publish never"
+        "windows:build-unpacked": "electron-builder --win --dir --x64 --publish never",
+        "test:electron-input": "electron test/electron-input.integration.js"
     },
     "keywords": [],
     "author": "NexoTube contributors",
